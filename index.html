@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinamik web sayfaları: veriden yayına</title>
+<meta name="description" content="Anadolu Üniversitesi Yapay Zekâ Akademisi 2026 · Yapay Zekâ Destekli Yazılım Geliştirme: dinamik web sayfaları, veritabanı ve SQL, Supabase ve satır düzeyi güvenlik, kolay yayın yolları, PaaS, Fly.io, VPS, canlıda bakım. Güvenç Usanmaz.">
+<meta name="author" content="Güvenç Usanmaz">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-family='system-ui' font-weight='900' font-size='30' text-anchor='middle' fill='%23f59e0b'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="css/dw.css?v=1796130928">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<!-- ===================== KAPAK ===================== -->
+<section class="t">
+<div class="izgara">
+  <div>
+    <p class="ust">Anadolu Üniversitesi · Yapay Zekâ Akademisi 2026</p>
+    <p class="kisim">YAPAY ZEKÂ DESTEKLİ YAZILIM GELİŞTİRME</p>
+    <h1>Dinamik web sayfaları: veriden yayına</h1>
+    <p class="alt">Kullanıcının veri kaydettiği, giriş yaptığı ve internette 7/24 çalışan bir uygulama: veritabanı, Supabase, yayın seçenekleri ve yapay zekâyla çalışırken nelere bakmalı.</p>
+    <div class="yazar"><img src="assets/img/logo/github.svg" alt=""><b>Güvenç Usanmaz</b> · <a href="https://github.com/gusanmaz">github.com/gusanmaz</a> · <a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/">kitap</a></div>
+  </div>
+  <ol class="duraklar">
+    <li><span class="ik">🔄</span><div><b>Statikten dinamiğe</b><span>sunucuda neden kod çalışır?</span></div></li>
+    <li><span class="ik">🗄</span><div><b>Veri: tablolar ve SQL</b><span>bölüm 34.1 · 34.2</span></div></li>
+    <li><span class="ik">⚡</span><div><b>Arka uç, Supabase, güvenlik</b><span>bölüm 34.3 · 34.4 · 34.6</span></div></li>
+    <li><span class="ik">🧭</span><div><b>Dinamik sayfanın kolay yolları</b><span>bölüm 34.8</span></div></li>
+    <li><span class="ik">🚀</span><div><b>Yayına almak: PaaS, Fly.io, VPS</b><span>bölüm 34.5 · 34.9 · VPS adım adım</span></div></li>
+    <li><span class="ik">📈</span><div><b>Canlıda: yedek, önbellek, ölçek</b><span>bölüm 34.7 · 34.10</span></div></li>
+  </ol>
+  <aside class="notes">Hoş geldiniz. Bugün kitabın 34. bölümünü, dinamik web uygulamalarını konuşuyoruz. Kısayollar: S konuşmacı notları, F tam ekran, T koyu/açık tema, + / − yazı boyutu, Alt+tık yakınlaştırma. Üstteki rota çubuğu hangi durakta olduğumuzu gösterir; duraklara tıklayınca o bölüme atlanır.</aside>
+</div>
+</section>
+
+<section data-ch="dinamik">
+  <p class="kicker">dinamik-web / <b>bugunun-akisi</b></p>
+  <h2>Bugünün akışı</h2>
+  <div class="cols w64 mid">
+    <table class="plan">
+      <tr><th>Durak</th><th>Konu</th></tr>
+      <tr><td>1 · 2</td><td>🔄 Statikten dinamiğe · 🗄 Veri: tablolar, SQL, SQL enjeksiyonu</td></tr>
+      <tr><td>3</td><td>⚡ Arka uç ve Supabase: giriş, iki anahtar, satır düzeyi güvenlik</td></tr>
+      <tr><td>4 · 5</td><td>🧭 Kolay yollar · 🚀 Yayın: PaaS, Docker, Fly.io · VPS adım adım: SSH, dosya, servis, alan adı, HTTPS, güvenlik</td></tr>
+      <tr><td>6</td><td>📈 Canlıda: yedek, önbellek, ölçek · hafta sonu projesi · sorular</td></tr>
+    </table>
+    <div class="card hl">
+      <h3>Her konuda aynı üç soru</h3>
+      <ol class="s">
+        <li>Bu iş <b>neyle</b> yapılır?</li>
+        <li>Yapay zekâya <b>ne söylemek</b> gerekir?</li>
+        <li>Çıkan sonucu <b>nasıl denetlerim?</b></li>
+      </ol>
+      <p class="xs">Kod yazmayı bilmeniz gerekmiyor. Kavramları ve kontrol sorularını bilmeniz yeterli; kodu yapay zekâ yazacak.</p>
+    </div>
+  </div>
+  <aside class="notes">Canlı tezgâhlar (SQL enjeksiyonu, RLS, yol seçici) ve sorular etkileşim için. Sorulara tıklayınca doğru cevap ve açıklama çıkar.</aside>
+</section>
+
+<!-- ===================== 1 · STATİKTEN DİNAMİĞE ===================== -->
+<section class="bolum" data-ch="dinamik">
+<div class="izgara">
+  <div class="no">1<small>1. durak</small></div>
+  <div>
+    <h1>Statikten dinamiğe</h1>
+    <p>Statik site herkese aynı hazır dosyaları gösterir. Dinamik uygulamada sunucuda <b>sizin kodunuz</b> çalışır: veri saklar, gizli anahtarla başka hizmetleri çağırır, tarayıcının yapamayacağı ağır işleri üstlenir.</p>
+    <ul class="cipler"><li>Sadece bir düğme mi?</li><li>Veritabanından fazlası</li><li>Üç katman</li><li>Statik mi, dinamik mi?</li><li>Veri nerede durur?</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>sadece-bir-dugme</b></p>
+  <h2>“Sadece bir düğme”</h2>
+  <figure><img src="assets/img/mu-button.png" style="max-height:470px" alt="Üç kareli karikatür: ürün sorumlusu ile geliştirici karmaşık bir makinenin önünde; ürün sorumlusu küçük bir düğmeyi gösterip 'Sadece bu düğme, yarım gün sürer, değil mi?' diyor; geliştirici başını tutuyor."><figcaption>Kullanıcının gördüğü “Kaydet” düğmesinin arkasında arka uç, veritabanı, giriş, güvenlik ve sunucu vardır. <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  <aside class="notes">Açılış sorusu: "Sitemize bir yorum kutusu ekleyelim" dediğimizde aslında neler eklemiş oluyoruz? Yorum nerede saklanacak, kimin yazdığını nereden bileceğiz, kötü niyetli yorumu kim engelleyecek, site kapanırsa yorumlar ne olacak?</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>statik-ve-dinamik</b></p>
+  <h2>Statik site ile dinamik uygulama arasındaki fark</h2>
+  <figure><img src="assets/img/statik-dinamik.svg" style="max-height:330px" alt="Solda statik site: tarayıcı bir dosya sunucusundan index.html ister, sunucu hazır dosyayı gönderir; herkes aynı sayfayı görür. Sağda dinamik site: tarayıcı GET /profil ister, sunucu veritabanından veri çekip sayfayı üretir; giriş yapan herkes kendi verisini görür; sunucu 7/24 çalışmalıdır."></figure>
+  <p class="big c" style="margin-top:.5em">Daha genel soru: <mark>her istekte sunucuda benim kodum çalışmalı mı?</mark></p>
+  <p class="s c">Veri kaydı bunun en sık görülen nedeni, ama tek nedeni değil. →</p>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>veritabanindan-fazlasi</b></p>
+  <h2>Dinamik ≠ “veritabanlı sayfa”: sunucuda kod çalışır</h2>
+  <div class="ideas c4">
+    <div><span class="ic">🔑</span><b>Gizli anahtar gereken iş</b>Yapay zekâ API'si, ödeme, e-posta, SMS. Anahtar tarayıcıya konursa herkes görür ve faturanıza kullanır.</div>
+    <div><span class="ic">🧮</span><b>Ağır hesap</b>Büyük veri analizi, makine öğrenmesi modeli, simülasyon, optimizasyon. Kullanıcının telefonu kaldırmaz.</div>
+    <div><span class="ic">🎞</span><b>Dosya işleme</b>Video dönüştürme (ffmpeg), PDF ya da sertifika üretme, görsel küçültme, OCR, ses yazıya dökme.</div>
+    <div><span class="ic">🐍</span><b>Tarayıcıda olmayan araç</b>Python ve R kütüphaneleri, LaTeX, pandoc, komut satırı programları, büyük modeller.</div>
+    <div><span class="ic">🌐</span><b>Başka sitelerden veri</b>Tarayıcının CORS yüzünden alamadığı veriyi sunucu çeker, birleştirir, önbelleğe koyar.</div>
+    <div><span class="ic">⚖️</span><b>Değiştirilmemesi gereken kural</b>Sınav cevabını kontrol etmek, fiyat ve indirim hesaplamak. Tarayıcıdaki kodu kullanıcı görür ve değiştirir.</div>
+    <div><span class="ic">⏰</span><b>Arka plan ve zamanlanmış iş</b>Her gece rapor, hatırlatma e-postası, uzun süren iş kuyruğu. Sayfa kapalıyken de çalışır.</div>
+    <div><span class="ic">🤝</span><b>Kullanıcıları buluşturmak</b>Sohbet, ortak çalışma, çok oyunculu oyun odası (WebSocket). Biri yazar, öbürü anında görür.</div>
+  </div>
+  <p class="s c" style="margin-top:.6em">Tarayıcı da güçlü (WebAssembly, Pyodide), ama gizli anahtar, büyük model ve uzun iş ona konmaz: <b>veritabanı olmasa da sunucu gerekir.</b></p>
+  <aside class="notes">Örnek: "ders videosunu yükle, altyazısını çıkarsın" uygulamasında veritabanı şart değil. Ama ffmpeg ile ses ayırmak, konuşma tanıma modeli çalıştırmak ya da ücretli bir API'yi gizli anahtarla çağırmak sunucuda yapılır. 4. duraktaki ilk soru tam olarak bu: her istekte sunucuda kendi programınız çalışacak mı?</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>uc-katman</b></p>
+  <h2>Dinamik bir uygulamanın üç parçası</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>🖥 Ön uç <span class="en">frontend</span></b>Tarayıcıda çalışan HTML, CSS, JavaScript. Herkes kodunu görebilir.</div>
+    <div><span class="n">2</span><b>⚙️ Arka uç <span class="en">backend</span></b>Sunucuda çalışan kod: kimsin, iznin var mı? Veriyi kaydeder, ağır işi yapar, gizli anahtarla dış hizmeti çağırır.</div>
+    <div><span class="n">3</span><b>🗄 Veritabanı <span class="en">database</span></b>Kalıcı kayıt: hesaplar, notlar, siparişler, mesajlar.</div>
+  </div>
+  <div class="cols mid" style="margin-top:20px">
+    <div class="term" data-t="“Kaydet” düğmesine basınca"><span class="c">// 1 · Tarayıcı isteği gönderir</span>
+<span class="o">POST /api/notlar   {"metin": "Ödevi teslim et"}</span>
+<span class="c">// 2 · Sunucu: oturum kimin? izin var mı?</span>
+<span class="c">// 3 · Veritabanı</span>
+<span class="o">INSERT INTO notlar (metin, user_id) VALUES (...)</span>
+<span class="c">// 4 · Cevap döner, sayfa kendini günceller</span>
+<span class="h">201 Created</span></div>
+    <div class="stack">
+      <div class="fikir"><b>Kural: güvenlik sunucuda</b>Tarayıcıdaki kontrol kullanıcıya kolaylık içindir; kötü niyetli biri onu atlayabilir. Asıl denetim arka uçta yapılır.</div>
+      <p class="s">Bugün göreceğimiz kısa yol: arka ucu kendimiz yazmak yerine <b>Supabase</b> gibi hazır bir hizmet kullanmak.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>siniflandir</b></p>
+  <span class="qmark">Sınıflandırın</span>
+  <h2>Statik mi, dinamik mi? Kartlara tıklayın</h2>
+  <div class="ideas">
+    <div class="flip y-good"><span class="ic">📄</span><b>Kişisel CV sayfası</b>İçerik yılda birkaç kez değişiyor<span class="cevap">Statik: GitHub Pages yeter</span></div>
+    <div class="flip y-good"><span class="ic">🧮</span><b>Not ortalaması hesaplayıcı</b>Hesap tarayıcıdaki JavaScript'le yapılıyor<span class="cevap">Statik: kod tarayıcıda çalışır</span></div>
+    <div class="flip y-pri"><span class="ic">🌦</span><b>Her sabah güncellenen duyuru sayfası</b>Herkes aynı şeyi görüyor<span class="cevap">Statik + zamanlanmış iş (GitHub Actions)</span></div>
+    <div class="flip y-bad"><span class="ic">📝</span><b>Kulüp etkinliğine kayıt</b>Üye adını yazıp “Katılıyorum” diyor<span class="cevap">Dinamik: veri kaydediliyor</span></div>
+    <div class="flip y-bad"><span class="ic">🛒</span><b>Küçük bir e-ticaret sitesi</b>Sepet, sipariş, ödeme<span class="cevap">Dinamik: hesap, sipariş, giriş</span></div>
+    <div class="flip y-bad"><span class="ic">🎬</span><b>Ders videosunu yükle, altyazısı çıksın</b>Hiçbir şey kaydedilmiyor<span class="cevap">Dinamik: veritabanı yok ama ağır iş ve gizli API anahtarı sunucuda</span></div>
+  </div>
+  <aside class="notes">Önce salona sorun, sonra kartı açın. Duyuru sayfası ara durumdur: herkes aynı veriyi görür ama veri arada bir değişir. Bunu 4. durakta "kolay yollar"da göreceğiz.</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>veri-nerede-saklanir</b></p>
+  <h2>Veri nerede durabilir?</h2>
+  <table>
+    <tr><th></th><th>🍪 Çerez <span class="en">cookie</span></th><th>🗂 localStorage</th><th>🗄 Veritabanı <span class="en">database</span></th></tr>
+    <tr><td>Nerede durur?</td><td>Tarayıcıda</td><td>Tarayıcıda</td><td>Sunucuda</td></tr>
+    <tr><td>Kapasite</td><td>~4 KB</td><td>~5 MB</td><td>Pratikte sınırsız</td></tr>
+    <tr><td>Sunucuya gider mi?</td><td>Her istekle otomatik</td><td>Gitmez</td><td>Zaten sunucuda</td></tr>
+    <tr><td>Başka cihazdan görülür mü?</td><td>Hayır</td><td>Hayır</td><td><b>Evet</b></td></tr>
+    <tr><td>Tipik kullanım</td><td>Oturum, dil tercihi</td><td>Tema, taslak, oyun skoru</td><td>Hesaplar, siparişler, mesajlar, notlar</td></tr>
+  </table>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card c"><b>Basit tercihler</b><br><span class="tag pri">localStorage</span></div>
+    <div class="card c"><b>Oturum bilgisi</b><br><span class="tag pri">güvenli bir çerez</span></div>
+    <div class="card c hl"><b>Kullanıcının ve işin verisi</b><br><span class="tag acc">veritabanı</span></div>
+  </div>
+  <aside class="notes">localStorage tarayıcı geçmişi silinince gider ve başka cihazda görünmez. "Not uygulamam telefonda boş" şikâyetinin nedeni çoğu zaman budur: yapay zekâ veriyi veritabanı yerine localStorage'a koymuştur.</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>localstorage / soru</b></p>
+  <span class="qmark">Tahmin edin</span>
+  <h2>Oyun, rekoru <code>localStorage.setItem("rekor", 10)</code> ile kaydetti. Sonra <code>localStorage.getItem("rekor") + 5</code> hesaplanıyor. Sonuç?</h2>
+  <div class="quiz g2" data-a="3">
+    <button><code>15</code></button>
+    <button><code>NaN</code></button>
+    <button><code>"105"</code></button>
+    <button>Hata verir</button>
+  </div>
+  <div class="exp">localStorage <b>yalnızca metin</b> saklar: 10, <code>"10"</code> olarak döner ve <code>"10" + 5</code> metin birleştirmesi olur. Yapay zekânın yazdığı kodda sık görülen bir hatadır. Doğrusu: <code>Number(...)</code> ya da nesneler için <code>JSON.stringify</code> / <code>JSON.parse</code>. (Kitap, 34.7)</div>
+</section>
+
+<!-- ===================== 2 · VERİ ===================== -->
+<section class="bolum" data-ch="veri">
+<div class="izgara">
+  <div class="no">2<small>2. durak</small></div>
+  <div>
+    <h1>Veri: tablolar ve SQL</h1>
+    <p>Dinamik uygulamanın kalbi veritabanıdır. SQL yazmayı ezberlemeniz gerekmez; ama tablo, anahtar ve sorgu kavramlarını bilmek yapay zekâya daha iyi istek yazdırır ve çıkan şemayı denetletir.</p>
+    <ul class="cipler"><li>Tablolar ve anahtarlar</li><li>CRUD</li><li>SQLite mı, PostgreSQL mi?</li><li>Ajanın şema hataları</li><li>SQL enjeksiyonu</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>tablolar-ve-anahtarlar</b></p>
+  <h2>İlişkisel veritabanı: Excel sayfası gibi tablolar</h2>
+  <figure><img src="assets/img/m34-tablolar.svg" style="max-height:330px" alt="siparisler tablosunun kullanici_id sütunu (yabancı anahtar) kullanicilar tablosunun id sütununu (birincil anahtar) gösteriyor: iki sipariş Ayşe'ye, biri Mehmet'e."></figure>
+  <div class="cols c3" style="margin-top:12px">
+    <div class="card"><h3>Satır, sütun</h3><p class="s">Her satır bir kayıt, her sütun bir özellik.</p></div>
+    <div class="card"><h3>Birincil anahtar</h3><p class="s"><code>id</code>: her satırı benzersiz tanımlar <span class="en">primary key</span></p></div>
+    <div class="card"><h3>Yabancı anahtar</h3><p class="s"><code>kullanici_id</code>: başka tablodaki bir <code>id</code>'yi gösterir, ilişki kurar <span class="en">foreign key</span></p></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sql-ve-crud</b></p>
+  <h2>Veritabanıyla SQL konuşulur: dört temel iş (CRUD)</h2>
+  <div class="cols w64 mid">
+    <div class="code kucuk" data-f="crud.sql"><span class="c">-- Create: ekle</span>
+<span class="k">INSERT INTO</span> kullanicilar (ad, email) <span class="k">VALUES</span> (<span class="s">'Ali Can'</span>, <span class="s">'ali@ornek.com'</span>);
+
+<span class="c">-- Read: oku</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> kullanicilar;
+
+<span class="c">-- Update: güncelle</span>
+<span class="k">UPDATE</span> kullanicilar <span class="k">SET</span> email = <span class="s">'yeni@ornek.com'</span> <span class="k">WHERE</span> id = <span class="n">1</span>;
+
+<span class="c">-- Delete: sil</span>
+<span class="k">DELETE FROM</span> kullanicilar <span class="k">WHERE</span> id = <span class="n">2</span>;</div>
+    <div class="stack">
+      <div class="card"><h3>SQL bilmek isteği iyileştirir</h3><p class="s"><span class="tag bad">Zayıf</span> “Verileri kaydet.”</p><p class="s"><span class="tag good">İyi</span> “PostgreSQL'de <code>kullanicilar</code> ve <code>siparisler</code> tablolarını oluştur, aralarında yabancı anahtar kur, e-posta sütunu benzersiz olsun.”</p></div>
+      <div class="yt" data-id="zsjvFFKOm3c" style="width:80%">Fireship, <b>“SQL Explained in 100 Seconds”</b> (2,5 dk)</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sqlite-mi-postgresql-mi</b></p>
+  <h2>SQLite mı, PostgreSQL mi?</h2>
+  <div class="cols w64 mid">
+    <figure><img src="assets/img/sqlite-istemci-gomulu.svg" style="max-height:400px" alt="Solda PostgreSQL ve MySQL: uygulama ağ üzerinden 5432 kapısından, kullanıcı adı ve şifreyle ayrı bir veritabanı sunucusuna bağlanır. Sağda SQLite: kütüphane uygulamanın içindedir, doğrudan notlar.db dosyasına yazar."></figure>
+    <div class="stack">
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/sqlite.svg" alt=""> SQLite</h3><p class="s">Sunucusu yok, tüm veritabanı <b>tek bir dosya</b>. Telefonunuzda, tarayıcınızda, bugün yüzlerce kez kullandınız. Prototip, okul projesi, tek sunuculu küçük site.</p></div>
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/postgresql.svg" alt=""> PostgreSQL</h3><p class="s">Ayrı bir veritabanı sunucusu. <b>Aynı anda çok kişi yazıyorsa</b>, birden çok sunucu aynı veriye erişiyorsa, kullanıcı rolleri gerekiyorsa. Supabase'in altında da bu var.</p></div>
+      <p class="xs">Belirleyen soru: verinin <b>kaç yerden, kaç kişi tarafından aynı anda</b> yazıldığı.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>ajanin-sema-hatalari</b></p>
+  <h2>Yapay zekânın şema tasarlarken sık yaptığı dört hata</h2>
+  <div class="ideas c2">
+    <div class="flip y-bad"><span class="ic">🧾</span><b>Virgüllü liste sütunu: <code>etkinlikler = '3,7'</code></b>“3 numaralı etkinlik” araması ne getirir?<span class="cevap">13 ve 23'ü de getirir. Doğrusu: ara tablo (katılımlar).</span></div>
+    <div class="flip y-bad"><span class="ic">📅</span><b>Tarih metin olarak: <code>'5.12.2026'</code></b>“2027'den sonraki etkinlikler” sorgusu?<span class="cevap">Harf harf sıralanır, yanlış sonuç. Doğrusu: ISO biçimi '2026-12-05'.</span></div>
+    <div class="flip y-bad"><span class="ic">🔗</span><b>Denetlenmeyen ilişki</b>SQLite'ta <code>REFERENCES</code> var ama <code>PRAGMA foreign_keys</code> yok<span class="cevap">Silinen etkinliğin katılımları ortada kalır; olmayan etkinliğe kayıt eklenir.</span></div>
+    <div class="flip y-bad"><span class="ic">📦</span><b>İlişkiyi belgeye gömmek</b>Katılımcı adları her etkinliğin JSON'unda kopya<span class="cevap">Üye adını değiştirince eski ad öteki belgelerde kalır.</span></div>
+  </div>
+  <div class="fikir" style="margin-top:14px"><b>Açıklamaya değil, sonuca bakın</b>Ajanın verdiği şemayı boş bir veritabanında çalıştırın, örnek veri ekleyin, asıl sorgularınızı deneyin. Kitaptaki deneyde küçük bir yerel model kusursuz görünen bir şemada katılım tablosunu unuttu, şifreleri düz metin yazdı. (34.2)</div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>canli / sql-enjeksiyonu</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Soyadına göre arama: iki kod, aynı veritabanı</h2>
+  <div class="demo" id="sqli">
+    <div class="lab">
+      <b>Arama kutusu:</b>
+      <input type="text" value="Yılmaz" style="flex:1;min-width:200px" aria-label="Aranan soyadı">
+      <button class="btn" data-v="Yılmaz">Yılmaz</button>
+      <button class="btn" data-v="O'Brien">O'Brien</button>
+      <button class="btn" data-v="x' OR '1'='1">x' OR '1'='1</button>
+      <button class="btn" data-v="' OR 1=1 --">' OR 1=1 --</button>
+    </div>
+    <div class="cols" style="gap:14px">
+      <div class="kolon bad"><h4>❌ Metni sorguya yapıştıran kod</h4><div class="q u"></div><div class="sonuc u"></div><div class="r u"></div></div>
+      <div class="kolon good"><h4>✅ Parametreli sorgu (<code>?</code>)</h4><div class="q g"></div><div class="sonuc g"></div><div class="r g"></div></div>
+    </div>
+  </div>
+  <aside class="notes">Sıra: 1) Yılmaz: iki kod aynı sonucu verir. 2) O'Brien: güvensiz kod masum kullanıcıyı kapıda bırakır (SQL hatası), güvenli kod bulur. 3) x' OR '1'='1: güvensiz kod bütün tabloyu döker. 4) ' OR 1=1 --: yorum işaretiyle geri kalanı susturur. Ders: çözüm girdiyi süzmek değil, sorgu ile değeri ayırmak. Yapay zekâdan kod isterken "parametreli sorgu kullan" demek yeter; denetlerken de kodda metin birleştirmeyle kurulmuş SQL arayın.</aside>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sema-istemek</b></p>
+  <span class="qmark pri">Bu prompt'u deneyin</span>
+  <h2>Yapay zekâya şema yaptırırken</h2>
+  <div class="cols w64 mid">
+    <div class="prompt" data-l="Şema isteği">Öğrenci kulüpleri için bir etkinlik uygulaması yapıyorum: kulüpler, üyeler, etkinlikler ve katılım kayıtları var. Bir üye birden çok etkinliğe katılabilir.
+Bu uygulama için bir PostgreSQL şeması tasarla:
+1) Tabloları, sütun türlerini, birincil ve yabancı anahtarları yaz.
+2) Çoka çok ilişki için ara tabloyu neden kurduğunu açıkla.
+3) Tarihleri timestamptz olarak sakla; e-posta benzersiz olsun.
+4) Uygulamanın en sık soracağı sorgular şunlar: bir etkinliğin katılımcı sayısı, bir üyenin etkinlikleri. Bunları hızlandıracak dizinleri ekle.
+5) Şifre sütunu koyma; giriş hazır bir hizmetle yapılacak.
+6) Hepsini tek bir sema.sql dosyası olarak ver ve örnek veri ekle.</div>
+    <div class="stack">
+      <div class="card"><h3>Neden işe yarar?</h3><ul class="s"><li><b>Asıl sorguları</b> söylüyor: dizin ve tablo seçimi bunlara göre yapılır</li><li><b>Türleri</b> sabitliyor: metin tarih hatası olmaz</li><li><b>Neyi yapmayacağını</b> söylüyor</li></ul></div>
+      <p class="xs">Sonra: <code>sema.sql</code>'i boş bir veritabanında çalıştırın, ilk hatada durun, örnek sorguları deneyin.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3 · ARKA UÇ VE SUPABASE ===================== -->
+<section class="bolum" data-ch="supabase">
+<div class="izgara">
+  <div class="no">3<small>3. durak</small></div>
+  <div>
+    <h1>Arka uç, Supabase ve güvenlik</h1>
+    <p>Arka ucu kendiniz yazabilir, bir çatı kullanabilir ya da hazır bir hizmete bırakabilirsiniz. Hazır hizmette sunucu yazmazsınız ama güvenlik kurallarını yine siz yazarsınız.</p>
+    <ul class="cipler"><li>Üç yol</li><li>Supabase'te ilk proje</li><li>İki anahtar</li><li>RLS</li><li>Giriş ve şifre</li><li>Storage, Realtime</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>arka-ucu-kim-yazar</b></p>
+  <h2>Arka ucu kim yazar? Üç yol</h2>
+  <table>
+    <tr><th>Yol</th><th>Örnekler</th><th>Avantajı</th><th>Bedeli</th></tr>
+    <tr><td>🛠 Kendi arka ucunu yazmak</td><td><img class="logo" style="height:20px" src="assets/img/logo/nodejs.svg" alt=""> Node.js + <img class="logo mono" style="height:20px" src="assets/img/logo/express.svg" alt=""> Express · Python + <img class="logo" style="height:20px" src="assets/img/logo/fastapi.svg" alt=""> FastAPI / <img class="logo mono" style="height:20px" src="assets/img/logo/flask.svg" alt=""> Flask / <img class="logo" style="height:20px" src="assets/img/logo/django.svg" alt=""> Django · <img class="logo" style="height:20px" src="assets/img/logo/php.svg" alt=""> Laravel</td><td>Tam kontrol; her türlü iş mantığı</td><td>Giriş, güvenlik, veritabanı, sunucu sizin işiniz</td></tr>
+    <tr><td>🧩 Tam yığın çatı <span class="en">full-stack</span></td><td><img class="logo mono" style="height:20px" src="assets/img/logo/nextjs.svg" alt=""> Next.js · <img class="logo" style="height:20px" src="assets/img/logo/svelte.svg" alt=""> SvelteKit · Nuxt</td><td>Ön ve arka uç aynı projede</td><td>Çatının kurallarını öğrenmek gerekir</td></tr>
+    <tr><td>☁️ Hazır arka uç <span class="en">BaaS</span></td><td><img class="logo" style="height:20px" src="assets/img/logo/supabase.svg" alt=""> Supabase · <img class="logo" style="height:20px" src="assets/img/logo/firebase.svg" alt=""> Firebase · <img class="logo" style="height:20px" src="assets/img/logo/s-pocketbase.svg" alt=""> PocketBase · <img class="logo" style="height:20px" src="assets/img/logo/appwrite.svg" alt=""> Appwrite</td><td>Veritabanı, giriş, dosya, canlı güncelleme hazır</td><td><b>Güvenlik kurallarını doğru yazmak şart</b>; hizmete bağımlılık</td></tr>
+  </table>
+  <p class="s" style="margin-top:.7em">Yeni başlayan için en kısa yol çoğunlukla üçüncüsü. Lovable ve Bolt da arka uç gerektiğinde kendiliğinden <b>Supabase</b> bağlar.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>nedir</b></p>
+  <h2><img class="logo lg" src="assets/img/logo/supabase.svg" alt="" style="height:44px"> Supabase: hazır bir arka uç</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="ideas c2">
+        <div><span class="ic">🐘</span><b>PostgreSQL</b>Her proje gerçek bir veritabanı; her tabloya kendiliğinden bir API</div>
+        <div><span class="ic">🔑</span><b>Auth</b>E-posta, Google/GitHub, sihirli bağlantı</div>
+        <div><span class="ic">📁</span><b>Storage</b>Profil fotoğrafı, afiş, PDF</div>
+        <div><span class="ic">⚡</span><b>Realtime</b>Biri ekleyince herkesin ekranı güncellenir</div>
+      </div>
+      <p class="s"><b>Ücretsiz plan</b> (kitabın notu, Ekim 2026): 2 proje, 500 MB veritabanı, aylık 50.000 aktif kullanıcı. Bir hafta kullanılmayan proje <b>duraklatılır</b>. Kart istemedi.</p>
+    </div>
+    <div class="stack">
+      <figure><img src="assets/img/supabase-ana.jpg" style="max-height:180px" alt="Supabase ana sayfası: Build in a weekend, Scale to millions. Her proje bir Postgres veritabanı; giriş, API, sunucu işlevleri, gerçek zamanlı veri ve dosya depolama."></figure>
+      <div class="yt" data-id="zBZgdTb-dns" style="width:80%">Fireship, <b>“Supabase in 100 Seconds”</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>mimari</b></p>
+  <h2>Tarayıcı veritabanıyla doğrudan konuşur</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <figure><img src="assets/img/m34-4-yol.svg" style="max-height:260px" alt="Tarayıcı (kod herkese açık) publishable anahtar ve oturum jetonuyla Supabase API'ye gider; RLS kuralları yalnız izin verilen satırları geçirir. Sunucu ya da Edge Function (kod yalnız sizde) secret anahtarla gider; RLS atlanır."></figure>
+      <div class="code" data-f="notlar.js"><span class="k">const</span> supabase = <span class="f">createClient</span>(
+  <span class="s">"https://projeniz.supabase.co"</span>, <span class="s">"sb_publishable_…"</span>);
+
+<span class="k">const</span> { data, error } = <span class="k">await</span> supabase
+  .<span class="f">from</span>(<span class="s">"notlar"</span>).<span class="f">select</span>(<span class="s">"*"</span>);
+
+<span class="k">await</span> supabase.<span class="f">from</span>(<span class="s">"notlar"</span>).<span class="f">insert</span>({ metin: <span class="s">"Ödev"</span> });</div>
+    </div>
+    <div class="stack">
+      <p class="big">Anahtar sayfanın kodunda, herkes görebilir. Başkası aynı anahtarla <mark>bütün notları</mark> okuyamaz mı?</p>
+      <p class="fragment">Okuyabilir, <b>siz engellemezseniz.</b> Engelleyen şey: <b>satır düzeyi güvenlik</b> <span class="en">Row Level Security, RLS</span>. Her istekte veritabanı “bu satırı bu kişi görebilir mi?” diye sorar.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>adim-adim</b></p>
+  <h2>Supabase'te ilk proje: yedi adım</h2>
+  <div class="flow" style="font-size:.92em">
+    <div><span class="n">1</span><b>Hesap ve organizasyon</b>GitHub ya da e-postayla</div>
+    <div><span class="n">2</span><b>Proje</b>Ad, güçlü şifre, bölge: <b>Frankfurt</b> (sonradan değişmez)</div>
+    <div><span class="n">3</span><b>Tablo</b><code>notlar</code>; RLS kutusu işaretli kalsın</div>
+    <div><span class="n">4</span><b>Kurallar</b>Herkes yalnızca kendi notunu görür ve ekler</div>
+    <div><span class="n">5</span><b>Giriş ayarları</b>E-posta, anonim ya da Google/GitHub</div>
+    <div><span class="n">6</span><b>API anahtarları</b>Publishable tarayıcıda, secret sunucuda</div>
+    <div><span class="n">7</span><b>Bağlan</b>Tek sayfalık deneme</div>
+  </div>
+  <div class="cols w46 mid" style="margin-top:16px">
+    <div class="stack">
+      <p class="s">Kitap için bütün adımlar ücretsiz planda uygulandı; <b>hiçbir adımda kredi kartı istenmedi</b>.</p>
+      <div class="dikkat"><b>Paylaşmayın</b>Proje adresinizi ve anahtarlarınızı ekran görüntüsüyle bile paylaşmayın.</div>
+    </div>
+    <figure><video src="assets/video/supabase-tablo-rls.mp4" style="max-height:250px" controls muted loop playsinline preload="metadata"></video><figcaption>Tablo oluşturmak: ad, RLS kutusu, iki sütun, <code>auth.uid()</code> varsayılanı, Save. Kayıt: kitap için.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>tablo-ve-kural</b></p>
+  <h2>Tablo ve iki kural: SQL karşılığı</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="notlar-tablo.sql"><span class="k">create table</span> public.notlar (
+  id         <span class="t">bigint</span> <span class="k">generated by default as identity primary key</span>,
+  created_at <span class="t">timestamptz</span> <span class="k">not null default</span> <span class="f">now</span>(),
+  metin      <span class="t">text</span>,
+  user_id    <span class="t">uuid</span> <span class="k">default</span> auth.<span class="f">uid</span>()   <span class="c">-- ön uç göndermez</span>
+);
+<span class="k">alter table</span> public.notlar <span class="k">enable row level security</span>;</div>
+      <div class="code" data-f="notlar-rls.sql"><span class="k">create policy</span> <span class="s">"Kendi notlarını görür"</span>
+  <span class="k">on</span> public.notlar <span class="k">for select to</span> authenticated
+  <span class="k">using</span> ( (<span class="k">select</span> auth.<span class="f">uid</span>()) = user_id );
+
+<span class="k">create policy</span> <span class="s">"Kendi adına not ekler"</span>
+  <span class="k">on</span> public.notlar <span class="k">for insert to</span> authenticated
+  <span class="k">with check</span> ( (<span class="k">select</span> auth.<span class="f">uid</span>()) = user_id );</div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><code>using</code></h3><p class="s">Var olan satırlardan hangileri görünür (okuma, güncelleme, silme).</p></div>
+      <div class="card"><h3><code>with check</code></h3><p class="s">Yazılmak istenen yeni satır kurala uyuyor mu (ekleme, güncelleme).</p></div>
+      <div class="fikir"><b>Kural yazılmayan işlem kapalıdır</b>Güncelleme ve silme için de kural gerekir. RLS açık ama hiç kural yoksa tablo her isteğe boş döner: güvenli ama işe yaramaz.</div>
+      <p class="xs">Panelde de yapılır: Database › Policies › Create policy, şablon “own data”.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>canli / rls</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Kapıyı kim tutuyor? Satır düzeyi güvenlik</h2>
+  <div class="demo" id="rls">
+    <div class="cols w46" style="gap:16px">
+      <div>
+        <div class="lab"><b>RLS:</b> <button class="btn" data-rls="true">açık</button><button class="btn" data-rls="false">kapalı</button></div>
+        <div class="lab"><b>Kural:</b> <button class="btn" data-kural="true">yazılı</button><button class="btn" data-kural="false">hiç yok</button></div>
+        <div class="lab" style="align-items:flex-start"><b>İsteği gönderen:</b>
+          <button class="btn" data-kim="ayse">👩 Ayşe</button><button class="btn" data-kim="mehmet">👨 Mehmet</button><button class="btn" data-kim="meraklı">🕵️ Meraklı biri</button><button class="btn" data-kim="sunucu">🖥 Sunucu (secret)</button>
+        </div>
+        <div class="q istek"></div>
+        <div class="neden xs"></div>
+      </div>
+      <div class="kolon">
+        <h4>Dönen cevap</h4>
+        <div class="sonuc"></div>
+        <div class="r"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Önce RLS kapalı + meraklı biri: 4 satır. Sonra RLS açık: meraklı 0 satır, Ayşe 2, Mehmet 2. Kural yok: herkes boş dizi (güvenli ama işe yaramaz). Secret anahtar: RLS'i atlar, bu yüzden asla tarayıcıya girmez.</aside>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>iki-anahtar</b></p>
+  <h2>İki anahtar, iki dünya</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <table>
+        <tr><th>Anahtar</th><th>Nerede?</th><th>Ne yapabilir?</th></tr>
+        <tr><td><code>sb_publishable_…</code></td><td>Tarayıcı, mobil uygulama; herkes görebilir</td><td>RLS'in izin verdiği kadar</td></tr>
+        <tr><td><code>sb_secret_…</code></td><td><b>Yalnızca sunucuda</b>, ortam değişkeninde</td><td><b>RLS'i atlar</b>, her şeyi okur ve yazar</td></tr>
+      </table>
+      <p class="s">Eski projelerde aynı ikili: <code>anon</code> ve <code>service_role</code>.</p>
+      <div class="fikir"><b>Publishable anahtarın açık olması tasarım gereği</b>Güvenliği anahtar değil, RLS kuralları sağlar.</div>
+      <div class="dikkat"><b>Secret anahtar asla…</b>ön uca, depoya ya da yapay zekâ sohbetine girmez. Sızarsa hemen yenisini üretip eskisini silin.</div>
+    </div>
+    <figure><img src="assets/img/supabase-08-api-anahtarlari.png" style="max-height:360px" alt="Settings › API Keys: publishable anahtar 'RLS açıksa tarayıcıda güvenli', secret anahtar 'yalnızca sunucuda'; değerler bulanık."></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>iki-tur-hayir</b></p>
+  <h2>RLS iki türlü “hayır” der</h2>
+  <div class="cols w64 mid">
+    <table>
+      <tr><th>Kim, ne yaptı?</th><th>Sonuç</th></tr>
+      <tr><td>Ziyaretçi, herkese açık etkinlikleri okudu</td><td><span class="tag good">hepsi</span> hata yok</td></tr>
+      <tr><td>Ziyaretçi, katılım listesini okudu</td><td><span class="tag pri">boş liste</span> hata yok</td></tr>
+      <tr><td>Ziyaretçi, etkinlik eklemeye çalıştı</td><td><span class="tag bad">401</span> açık hata</td></tr>
+      <tr><td>Mehmet, Ayşe adına katılım ekledi</td><td><span class="tag bad">403</span> açık hata</td></tr>
+      <tr><td>Mehmet, Ayşe'nin etkinliğini sildi</td><td><span class="tag acc">0 satır</span> <b>hata yok!</b></td></tr>
+    </table>
+    <div class="stack">
+      <div class="card hl"><h3>Ekleme engellenirse: hata</h3><p class="s">Okuma, güncelleme, silme engellenirse: <b>sessizce 0 satır</b>. Yalnız <code>error</code>'a bakan kod “silindi” sanır.</p></div>
+      <div class="card"><h3>İkinci sessiz sınır</h3><p class="s">Tek cevapta en çok <b>1.000 satır</b> döner. Sayfalamasız liste 1.000'de sessizce durur: <code>.order()</code> ve <code>.range(0, 9)</code> kullanın.</p></div>
+      <p class="xs">Kitabın yerel Supabase deneyi (34.6).</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>gercek-olaylar</b></p>
+  <h2>Bu bir teori değil</h2>
+  <div class="cols c3 mid">
+    <div class="c card"><div class="stat bad">~1,5 milyon</div><p>API belirteci açıkta kaldı: yapay zekâ ajanları için kurulmuş <b>Moltbook</b> sitesi, Şubat 2026</p></div>
+    <div class="c card"><div class="stat bad">170</div><p><b>Lovable</b> ile yapılmış uygulamada kullanıcı bilgileri açıkta kaldı, Mayıs 2025</p></div>
+    <div class="card hl"><h3>Ortak nokta</h3><p class="s">RLS kapalı ya da yanlış bir tablo, adresi ve herkese açık anahtarı bilen herkese açıktır.</p><p class="s"><b>En iyi test:</b> ikinci bir hesapla girip birinci hesabın verisine ulaşmaya çalışmak.</p></div>
+  </div>
+  <p class="src">Ayrıntılar kitabın 42. bölümünde.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>soru</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Not uygulamanızda RLS açık ve kurallar yazılı. Panelde Table Editor'ü açınca <b>bütün kullanıcıların</b> notlarını görüyorsunuz. Ne düşünmelisiniz?</h2>
+  <div class="quiz" data-a="2">
+    <button>Kurallar çalışmıyor; RLS'i kapatıp yeniden açmalıyım</button>
+    <button>Panel yönetici rolüyle bakar ve RLS'i atlar; kuralı ön uçtan, gerçek bir kullanıcıyla denemeliyim</button>
+    <button>Publishable anahtar sızdı; hemen yenilemeliyim</button>
+  </div>
+  <div class="exp">Supabase paneli <code>postgres</code> rolüyle bağlanır ve RLS'e takılmaz. Kurallar ancak <b>tarayıcıdan, giriş yapmış iki ayrı kullanıcıyla</b> sınanır. Publishable anahtarın görünmesi tasarım gereğidir.</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>kimlik-ve-yetki</b></p>
+  <h2>Giriş: kimlik doğrulama ve yetkilendirme</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <div class="card"><h3>🛂 Kimlik doğrulama <span class="en">authentication</span></h3><p class="s"><b>Sen kimsin?</b> Havalimanında pasaport kontrolü.</p></div>
+      <div class="card"><h3>💺 Yetkilendirme <span class="en">authorization</span></h3><p class="s"><b>Neyi yapmaya iznin var?</b> Uçakta hangi koltuğa oturabileceğin.</p></div>
+      <div class="ideas c2">
+        <div><b>E-posta + şifre</b>Sıfırlama, doğrulama, deneme sınırı da gerekir</div>
+        <div><b>“Google ile giriş”</b>OAuth; siz şifre saklamazsınız</div>
+        <div><b>Sihirli bağlantı / kod</b>E-postaya ya da telefona</div>
+        <div><b>Geçiş anahtarı</b>Passkey: parmak izi, yüz; şifresiz</div>
+      </div>
+    </div>
+    <figure><img src="assets/img/m34-giris.svg" style="max-height:430px" alt="Sıra şeması: tarayıcı HTTPS ile e-posta ve şifre gönderir; sunucu veritabanından şifre özetini ister ve karşılaştırır; tarayıcıya oturum çerezi ya da JWT verir. Sonraki her istekte sunucu kaydın bu kullanıcıya ait olup olmadığını kontrol eder: 200 ya da 403."></figure>
+  </div>
+  <p class="s" style="margin-top:.4em">Öneri: girişi sıfırdan yazmayın; <b>Supabase Auth, Firebase Authentication, Clerk, Auth0</b> kullanın.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>sifre-ve-jeton</b></p>
+  <h2>Şifre ve oturum: yapay zekânın kodunda bakılacak üç yer</h2>
+  <div class="cols c3">
+    <div class="card bad"><h3>🔒 Şifre düz metin mi?</h3><p class="s">Şifre değil, <b>özeti</b> <span class="en">hash</span> saklanır: <b>Argon2id</b> (ya da bcrypt). MD5, SHA-1, tek başına SHA-256 <b>olmaz</b>.</p><p class="xs">Kitabın ölçümü: 1 milyon olası şifre MD5'te 0,3 saniyede, Argon2id'de ~6 saatte denenir.</p></div>
+    <div class="card bad"><h3>🎫 Jeton localStorage'da mı?</h3><p class="s">Sayfadaki tek bir XSS açığı jetonu saldırgana gönderir. Oturum <b>HttpOnly, Secure</b> çerezde durur.</p><p class="xs">Kitapta “sayfa yenilenince oturum kapanmasın” isteğine model localStorage önerdi.</p></div>
+    <div class="card bad"><h3>🧨 Kullanıcı metni <code>innerHTML</code> ile mi basılıyor?</h3><p class="s">Yoruma yazılan <code>&lt;script&gt;</code> başkalarının tarayıcısında çalışır. Doğrusu <code>textContent</code>.</p><p class="xs">HttpOnly jetonu korur; ama XSS varken sayfa yine kullanıcı adına istek atabilir.</p></div>
+  </div>
+  <div class="fikir" style="margin-top:14px"><b>En güvenli şifre, hiç saklamadığınız şifredir</b>Hazır giriş hizmeti, “Google ile giriş” ya da geçiş anahtarı kullanırsanız şifre sizin veritabanınıza hiç girmez.</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>diger-parcalar</b></p>
+  <h2>Supabase'in öteki parçaları</h2>
+  <div class="cols mid">
+    <div class="ideas c2">
+      <div><span class="ic">📁</span><b>Storage</b>Dosyalar da kurallarla korunur: Ayşe kendi klasörüne yükler, Mehmet'inkine yükleyemez; boyut ve dosya türü sınırı konur.</div>
+      <div><span class="ic">⚡</span><b>Realtime</b>Biri etkinlik ekleyince açık sayfalar güncellenir. Olayları her abonenin RLS'i süzer: <b>RLS'siz tabloyu eklemeyin</b>.</div>
+      <div><span class="ic">🧩</span><b>Edge Functions</b>Secret anahtar ya da ücretli bir API anahtarı gereken iş: e-posta, ödeme, yapay zekâ çağrısı.</div>
+      <div><span class="ic">📜</span><b>Migration</b>Şema değişiklikleri dosyada; uygulanmış dosya değiştirilmez, her değişiklik yeni dosya.</div>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="canli-guncelleme.js">supabase.<span class="f">channel</span>(<span class="s">"kulup"</span>)
+  .<span class="f">on</span>(<span class="s">"postgres_changes"</span>,
+      { event: <span class="s">"INSERT"</span>, schema: <span class="s">"public"</span>, table: <span class="s">"etkinlikler"</span> },
+      (p) =&gt; <span class="f">listeyeEkle</span>(p.new))
+  .<span class="f">subscribe</span>();</div>
+      <div class="term" data-t="yerelde Supabase (Docker, hesap gerekmez)"><span class="p">$</span> supabase init &amp;&amp; supabase start
+<span class="p">$</span> supabase migration new kulup_semasi
+<span class="p">$</span> supabase db reset          <span class="c"># yerelde uygula</span>
+<span class="p">$</span> supabase db push --remote  <span class="c"># buluta gönder</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>guvenligi-bastan-istemek</b></p>
+  <span class="qmark pri">Bu prompt'u deneyin</span>
+  <h2>Güvenliği baştan isteyin</h2>
+  <div class="cols w64 mid">
+    <div class="prompt" data-l="Supabase'li uygulama isteği">Supabase kullanan, tek sayfalık bir not uygulaması yaz (React + Vite).
+- Giriş Supabase Auth ile, e-posta ve sihirli bağlantı.
+- notlar tablosunu SQL olarak ayrıca ver; RLS açık olsun.
+- Okuma, ekleme, güncelleme, silme için ayrı dört kural yaz; herkes yalnızca kendi notuna dokunabilsin.
+- Tarayıcıda yalnızca publishable anahtar kullan; secret anahtarı hiçbir dosyaya yazma.
+- Kullanıcı metnini sayfaya textContent ile bas, innerHTML kullanma.
+- Silme ve güncellemede dönen satır sayısını kontrol et; 0 ise kullanıcıya söyle.
+- Sonunda, iki hesapla nasıl test edeceğimi adım adım yaz.</div>
+    <div class="stack">
+      <div class="card"><h3>Sonra kendiniz denetleyin</h3><ul class="s"><li>Panelde her tabloda <b>RLS açık</b> mı?</li><li>Kodda <code>sb_secret</code> geçiyor mu? (<code>grep</code>)</li><li>İki hesapla: B, A'nın notunu görebiliyor mu?</li></ul></div>
+      <p class="xs">Güvenlikten söz etmeden istenen kodu bu listeye göre denetleyin; farkı görmek öğreticidir. (34.4)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4 · KOLAY YOLLAR ===================== -->
+<section class="bolum" data-ch="kolay">
+<div class="izgara">
+  <div class="no">4<small>4. durak</small></div>
+  <div>
+    <h1>Dinamik sayfanın kolay yolları</h1>
+    <p>Her dinamik sayfa kendi sunucusunu istemez. Üç soruyla en basit yeterli yolu seçin; zor yola ancak gerekince geçin.</p>
+    <ul class="cipler"><li>Üç soru</li><li>Statik + Supabase</li><li>Statik + GitHub Actions</li><li>Netlify, Vercel</li><li>Docker imajı: Render</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>uc-soru</b></p>
+  <h2>Yol seçimi: üç soru</h2>
+  <div class="cols w46 mid">
+    <figure><img src="assets/img/m34-8-yol-karar.svg" style="max-height:440px" alt="Karar akışı: Her istekte sunucuda kendi programınız mı çalışacak? Evet: Docker imajı, Render ya da fly.io. Hayır: Ziyaretçi veri kaydedecek mi? Evet: statik sayfa + Supabase. Hayır: Veri arada bir yenilenecek mi? Evet: statik sayfa + Actions, zamanlanmış JSON. Hayır: yalnız statik sayfa, Netlify, Vercel, Pages."></figure>
+    <div class="stack">
+      <table>
+        <tr><th>Yol</th><th>Sizin işiniz</th><th>Bedeli</th></tr>
+        <tr><td>Yalnız statik</td><td>Klasörü yüklemek</td><td>Yeni sürümü siz yayımlarsınız</td></tr>
+        <tr><td>Statik + Actions</td><td>Betik ve iş akışı</td><td>Veri anlık değil</td></tr>
+        <tr><td>Statik + Supabase</td><td>Tablo ve RLS</td><td>Yanlış kural veriyi açar</td></tr>
+        <tr><td>Docker imajı</td><td>Program, imaj, sırlar</td><td>Ücretsiz uyur; ücretli fatura</td></tr>
+      </table>
+      <div class="fikir"><b>İlk soruya hemen “evet” demeyin</b>Kitapta aynı not hesaplayıcı bir kez Netlify'da tarayıcıda, bir kez Render'da sunucuda çalıştırıldı. Hesap tarayıcıda yapılabiliyorsa sunucuya gerek yok.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>canli / yol-secici</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Projeniz için yol seçin</h2>
+  <div class="demo" id="yol">
+    <div class="soru-satir" data-k="program"><span><b>1.</b> Her istekte sunucuda <b>kendi programınız</b> mı çalışacak? <span class="xs">(ör. dosya işleyen, gizli bir API anahtarı kullanan kod)</span></span><span class="secim"><button class="btn" data-s="program:hayir">Hayır</button><button class="btn" data-s="program:evet">Evet</button></span></div>
+    <div class="soru-satir" data-k="veri"><span><b>2.</b> Ziyaretçi <b>veri kaydedecek</b> mi? <span class="xs">(hesap, not, kayıt, yorum)</span></span><span class="secim"><button class="btn" data-s="veri:hayir">Hayır</button><button class="btn" data-s="veri:evet">Evet</button></span></div>
+    <div class="soru-satir" data-k="zaman"><span><b>3.</b> Herkese aynı ama <b>arada bir yenilenen</b> veri mi? <span class="xs">(her sabah duyurular, kur, hava)</span></span><span class="secim"><button class="btn" data-s="zaman:hayir">Hayır</button><button class="btn" data-s="zaman:evet">Evet</button></span></div>
+    <div class="oneri" style="display:none"></div>
+  </div>
+  <aside class="notes">Salondan birkaç proje fikri alın ve birlikte cevaplayın: kulüp etkinlik kaydı (2: evet → Supabase), sınav takvimi duyurusu (3: evet → Actions), fotoğraf küçülten servis (1: evet → Docker), portfolyo (hepsi hayır → statik).</aside>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>github-actions</b></p>
+  <h2><img class="logo mono" src="assets/img/logo/github.svg" alt="" style="height:40px"> Zamanlanmış veri: GitHub Actions</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <p class="s">Her sabah bir betik çalışır, veriyi çeker, <code>veri.json</code> üretir, siteyi yeniden yayınlar. Ziyaretçi her zaman statik bir sayfa görür.</p>
+      <div class="code" data-f=".github/workflows/guncelle.yml"><span class="t">on</span>:
+  <span class="t">schedule</span>:
+    - <span class="t">cron</span>: <span class="s">"17 8 * * *"</span>          <span class="c"># her gün 08.17</span>
+      <span class="t">timezone</span>: <span class="s">"Europe/Istanbul"</span>  <span class="c"># yazılmazsa UTC</span>
+  <span class="t">workflow_dispatch</span>:             <span class="c"># elle de çalıştır</span>
+<span class="t">permissions</span>:
+  <span class="t">contents</span>: read</div>
+      <p class="xs">Ayar: Settings › Pages › Source: <b>GitHub Actions</b>. API anahtarı varsa Settings › Secrets.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Sınırlar (kitabın notu)</h3><ul class="s"><li>En sık <b>5 dakikada bir</b>; yoğun saatlerde gecikir (08.00 yerine 08.17)</li><li>Herkese açık depoda 60 gün hareket yoksa zamanlama kapanır</li><li>Betik hata verirse eski site yayında kalır</li></ul></div>
+      <div class="dikkat"><b>Hazır Actions parçalarına körü körüne güvenmeyin</b>Mart 2025'te yaygın bir parçanın (tj-actions/changed-files) sürüm etiketleri kötü amaçlı koda yönlendirildi; sırlar günlüğe yazıldı. Parçayı tam commit kimliğine sabitleyin, izinleri dar tutun.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>netlify-vercel</b></p>
+  <h2>Sürükle-bırak ve depodan yayın: Netlify, Vercel</h2>
+  <div class="cols w64 mid">
+    <div class="cols" style="gap:16px">
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/netlify.svg" alt=""> Netlify</h3><ul class="s"><li>Klasörü “Upload your project files” alanına bırakın: <b>site hemen herkese açık</b></li><li>Ücretsiz planda aylık kredi; üretim yayını kredi harcar (kitabın hesabı: ayda ~20 yayın). Kredi bitince site duraklar.</li><li>Önce kontrol: klasörde <code>.env</code> ya da kişisel veri var mı?</li></ul></div>
+      <div class="card"><h3><img class="logo mono" style="height:24px" src="assets/img/logo/vercel.svg" alt=""> Vercel</h3><ul class="s"><li>GitHub deposunu seçin; her push yeni sürüm</li><li>Küçük sunucu fonksiyonları; uzun işler için değil</li><li>Hobby planı: <b>yalnız ticari olmayan</b> kullanım; gizli kuruluş deposundan yayın için Pro gerekir</li></ul></div>
+    </div>
+    <figure><img src="assets/img/netlify-canli.png" style="max-height:330px" alt="Netlify'a sürükle-bırakla yüklenmiş not hesaplama sayfası, canlı adreste çalışıyor."><figcaption>Kitapta Netlify'a sürükle-bırakla yüklenen sayfa: hesap tarayıcıda yapılıyor.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>render-docker</b></p>
+  <h2><img class="logo mono" src="assets/img/logo/s-render.svg" alt="" style="height:36px"> İmajdan yayın: Render'da gerçek bir deneme</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <ol class="s">
+        <li><b>New Web Service:</b> depoyu seçin; Dockerfile kendiliğinden bulunur</li>
+        <li><b>Bölge ve kök klasör:</b> Dockerfile <code>api/</code> içindeyse Root Directory <code>api/</code></li>
+        <li><b>Plan: Free, $0.</b> İlk seçili gelen ücretli plana dikkat</li>
+        <li><b>Deploy:</b> 30,9 saniye; kart istenmedi</li>
+      </ol>
+      <div class="dikkat"><b>15 dakika istek gelmezse uyur</b>İlk ziyaretçi ~1 dakika bekler. Disk kalıcı değil: SQLite dosyası her yayında silinir. Uygulama <code>PORT</code> değişkenindeki kapıyı dinlemeli.</div>
+    </div>
+    <figure><img src="assets/img/render-gunluk.png" style="max-height:400px" alt="Render panelinde ilk dağıtım: Deploy succeeded, süre 30,9 saniye; günlükte 'Your service is live' ve dinamik-sayfa-deneme.onrender.com adresi."><figcaption>Kitap için Render'da yapılan gerçek yayın, 1 Aralık 2026</figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================== 5 · YAYINA ALMAK ===================== -->
+<section class="bolum" data-ch="yayin">
+<div class="izgara">
+  <div class="no">5<small>5. durak</small></div>
+  <div>
+    <h1>Yayına almak: uygulamam nereye?</h1>
+    <p>Statik bir siteyi Pages'e yüklemek kolay, çünkü sunucuda kod çalışmaz. Dinamik bir uygulama ise 7/24 çalışan bir sunucu ister. Seçenekleri kolaydan zora sıralayalım.</p>
+    <ul class="cipler"><li>Ev bilgisayarı</li><li>Üç kiralama</li><li>PaaS</li><li>Docker</li><li>Fly.io</li><li>VPS adım adım: SSH, dosya, servis, alan adı, HTTPS, güvenlik</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>kolaydan-zora</b></p>
+  <h2>Kolaydan zora: üç yol</h2>
+  <figure><img src="assets/img/yayina-alma.svg" style="max-height:440px" alt="Karar şeması: sunucuda kod çalışıyor mu? Hayır ise statik barındırma (GitHub Pages, Netlify, Vercel, Cloudflare Pages). Evet ise platform (PaaS: Render, Railway, Fly.io, Cloud Run, Koyeb) ya da sanal sunucu (VPS: Hetzner, DigitalOcean, Vultr). Soldan sağa: kolay ve sınırlıdan zor ve tam kontrole."></figure>
+  <aside class="notes">Supabase'li bir uygulama sol kutuya düşer: sayfa statik, veri Supabase'te. Kendi arka ucunuz varsa orta ya da sağ kutu.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>ev-bilgisayari</b></p>
+  <h2>Kendi bilgisayarım sunucu olamaz mı?</h2>
+  <div class="cols mid">
+    <div class="ideas c2">
+      <div><span class="ic">🏠</span><b>Adres</b>Ev IP'si değişir; çoğu bağlantı ortak bir IP'nin (CGNAT) arkasında, dışarıdan ulaşılamaz.</div>
+      <div><span class="ic">🔌</span><b>Süreklilik</b>7/24 açık kalmak, elektrik kesintisi, güncelleme, yeniden başlatma.</div>
+      <div><span class="ic">🐌</span><b>Hız</b>Ev bağlantılarının yükleme hızı düşük.</div>
+      <div><span class="ic">📜</span><b>Güvenlik ve sözleşme</b>İnternete açmak risk; birçok sağlayıcı ev hattında sunucuyu kısıtlar.</div>
+    </div>
+    <div class="card hl">
+      <h3>🚇 Gösteri için: tünel</h3>
+      <p class="s"><b>Cloudflare Tunnel</b> ya da <b>Tailscale Funnel</b>, bilgisayarınızda çalışan uygulamaya HTTPS'li bir internet adresi verir; modem ayarıyla uğraşmazsınız.</p>
+      <p class="s">Kalıcı ve az enerji harcayan bir ev sunucusu için bir <b>Raspberry Pi</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>uc-ayri-kiralama</b></p>
+  <h2>Paylaşımlı hosting, VPS, PaaS: üç ayrı kiralama</h2>
+  <div class="cols w46 mid">
+    <table style="font-size:.54em">
+      <tr><th></th><th>Paylaşımlı hosting</th><th>VPS</th><th>PaaS</th></tr>
+      <tr><td>Benzetme</td><td>🏫 Yurt odası: eşyalar hazır, kurallar katı</td><td>🏢 Kiralık daire: anahtar da tesisat da sizde</td><td>🏨 Otel: her şey hazır, kaldığın kadar öde</td></tr>
+      <tr><td>Ne verilir?</td><td>cPanel, FTP, PHP, MySQL</td><td>Boş Linux, root</td><td>Kodu çalıştıran platform</td></tr>
+      <tr><td>Ne çalışır?</td><td>Çoğunlukla PHP, WordPress</td><td>Her şey</td><td>Desteklenen diller, Docker</td></tr>
+      <tr><td>Dosya nasıl gider?</td><td>FTP, dosya yöneticisi</td><td>SSH, SFTP, git clone</td><td>git push, Docker imajı</td></tr>
+      <tr><td>Fiyat</td><td>Yılda birkaç yüz TL</td><td>Ayda 4–10 $</td><td>Ücretsiz başlar</td></tr>
+    </table>
+    <figure><img src="assets/img/m34-kiralama.svg" style="max-height:330px" alt="Sorumluluk şeması: altı katman (veri, uygulama kodu, web sunucusu, güvenlik güncellemeleri, işletim sistemi, donanım). Paylaşımlı hosting ve PaaS'ta yalnızca veri ve kod sizin; VPS'te donanım dışındaki beş katman sizin."></figure>
+  </div>
+  <p class="s" style="margin-top:.5em">Türkiye'de “hosting almak” çoğunlukla paylaşımlı hosting demek: WordPress için yeterli, ama sürekli çalışan bir Node.js ya da Python arka ucu için genellikle <b>uygun değil</b>.</p>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>paas</b></p>
+  <h2>Kolay yol: platform hizmetleri (PaaS)</h2>
+  <p class="s">Kodunuzu alıp çalıştırırlar; sunucu kurmak, güvenlik güncellemesi, HTTPS onların işi. İki biçim: <b>depoyu bağla</b> (her push'ta yeniden yayın) ya da <b>Docker imajı ver</b>.</p>
+  <table>
+    <tr><th>Platform</th><th>Nasıl?</th><th>Ücretsiz kullanım</th></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/s-render.svg" alt=""> Render</td><td>Depo ya da Docker</td><td>Ayda 750 saat; 15 dk istek gelmezse uyur, uyanması ~1 dk</td></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/s-railway.svg" alt=""> Railway</td><td>Depo; dili kendisi tanır</td><td>30 gün + 5 $ deneme, sonra ayda 1 $ kredi</td></tr>
+    <tr><td><img class="logo" style="height:20px" src="assets/img/logo/s-flydotio.svg" alt=""> Fly.io</td><td>Docker, <code>fly</code> komutu</td><td>Kartsız bir kez 1 $; kart eklenince ayda 5 $ kullanım <span class="tag acc">1 Aralık 2026</span></td></tr>
+    <tr><td><img class="logo" style="height:20px" src="assets/img/logo/googlecloud.svg" alt=""> Google Cloud Run</td><td>Docker</td><td>Ayda 2 milyon isteğe kadar; <b>kart ister</b></td></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/vercel.svg" alt=""> Vercel · <img class="logo" style="height:20px" src="assets/img/logo/netlify.svg" alt=""> Netlify</td><td>Depo</td><td>Ön uç + küçük sunucu fonksiyonları; uzun işler için değil</td></tr>
+  </table>
+  <div class="dikkat" style="margin-top:12px"><b>Ücretsiz katmanlar sık değişir</b>Fly.io'nun cevabı Ekim'de “ücretsiz katman yok”tu, Aralık'ta “var”. Yapay zekâ size eski bilgi verebilir: fiyat sayfasını ve tarihini kendiniz okuyun, <b>harcama sınırı ya da bütçe uyarısı</b> kurun.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>docker</b></p>
+  <h2><img class="logo lg" src="assets/img/logo/docker.svg" alt="" style="height:44px"> Docker imajı: bir kez paketle, her yere götür</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="Dockerfile · Node.js uygulaması"><span class="k">FROM</span> node:22-alpine          <span class="c"># Node 22 kurulu küçük bir Linux</span>
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package*.json ./
+<span class="k">RUN</span> npm ci --omit=dev         <span class="c"># yalnızca gerekli paketler</span>
+<span class="k">COPY</span> . .
+<span class="k">EXPOSE</span> <span class="n">3000</span>
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"server.js"</span>]</div>
+      <div class="term" data-t="önce yerelde deneyin"><span class="p">$</span> docker build -t gorev-uygulamasi .
+<span class="p">$</span> docker run -p 3000:3000 --env-file .env gorev-uygulamasi</div>
+    </div>
+    <div class="stack">
+      <div class="yt" data-id="Gjnup-PuquQ" style="width:72%">Fireship, <b>“Docker in 100 Seconds”</b> (2 dk)</div>
+      <div class="fikir"><b>Dockerfile'ı yapay zekâ yazabilir</b>“Bu uygulama için Dockerfile ve .dockerignore yaz, her satırı açıkla.” Anlamadan yayınlamayın.</div>
+      <div class="dikkat"><b><code>.env</code> imaja kopyalanmasın</b>Sırlar çalışma anında verilir: <code>--env-file</code>, <code>fly secrets</code>, platform paneli.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>fly-io</b></p>
+  <h2><img class="logo" src="assets/img/logo/s-flydotio.svg" alt="" style="height:40px"> Fly.io: Docker imajını dünyaya yaymak</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <figure><img src="assets/img/fly-fiyat-aralik.png" style="max-height:230px" alt="Fly.io belgesi: 'Is there a free tier? Yes. Every new account starts on the Free plan. You get $1 of credit with no credit card, and $5 of usage every month once you add a card... up to 3 Machines.' En ucuz sürekli makine shared-cpu-1x 256 MB, 30 günde 2,19 $."><figcaption>“Ücretsiz katman var mı?” “Evet.” docs.fly.io, 1 Aralık 2026 (Ekim'de cevap “hayır”dı)</figcaption></figure>
+      <ul class="s">
+        <li><b>Kartsız:</b> bir kez 1 $ kredi, 7 gün; öğrenmek için yeter</li>
+        <li><b>Kart eklenince:</b> ayda 5 $ kullanım, en çok 3 makine</li>
+        <li class="fragment"><b>5 $ bir harcama sınırı değil:</b> aşılınca ayın tamamı faturalanır; üst sınır yok. Billing'i izleyin.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="term" data-t="Fly.io'ya yayın"><span class="p">$</span> fly auth login
+<span class="p">$</span> fly launch --no-deploy                <span class="c"># Dockerfile'ı bulur, fly.toml yazar</span>
+<span class="p">$</span> fly secrets set DATABASE_URL="postgres://..."  <span class="c"># sırlar buraya</span>
+<span class="p">$</span> fly deploy --ha=false               <span class="c"># varsayılan iki makine yerine bir</span>
+<span class="p">$</span> fly logs
+<span class="o">→ https://gorev-uygulamasi.fly.dev  (HTTPS dahil)</span></div>
+      <div class="code" data-f="fly.toml (kısaltılmış)"><span class="t">app</span> = <span class="s">"not-hesaplayici"</span>
+<span class="t">primary_region</span> = <span class="s">"fra"</span>                <span class="c"># Frankfurt</span>
+[<span class="k">http_service</span>]
+  <span class="t">internal_port</span> = <span class="n">5000</span>                 <span class="c"># uygulamanın dinlediği kapı</span>
+  <span class="t">force_https</span> = <span class="k">true</span>
+  <span class="t">auto_stop_machines</span> = <span class="s">"stop"</span>         <span class="c"># istek yoksa dur</span>
+  <span class="t">min_machines_running</span> = <span class="n">0</span></div>
+      <p class="xs">İşiniz bitince <code>fly apps destroy</code>; ayrıca açtığınız veritabanı gibi hizmetler kendiliğinden kapanmaz.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>fly / soru</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Fly.io'ya ilk dağıtımınız “başarılı” bitti ama adres açılmıyor. Uygulamanız konteynerin içinde 3000 numaralı kapıyı dinliyor; <code>fly.toml</code>'da <code>internal_port = 5000</code> yazıyor. Sorun nedir?</h2>
+  <div class="quiz" data-a="3">
+    <button>Ücretsiz kredi bitti; kredi dolunca makineler durur</button>
+    <button>Makine <code>auto_stop_machines</code> yüzünden uyudu; açılması uzun sürer</button>
+    <button>Kapılar uyuşmuyor; <code>internal_port</code> 3000 olmalı</button>
+  </div>
+  <div class="exp"><code>internal_port</code>, Dockerfile'daki <code>EXPOSE</code> ve uygulamanın dinlediği kapı <b>aynı olmalıdır</b>. Farklıysa dağıtım başarılı görünür ama site açılmaz: kitaba göre en sık hata. Kredi bitse yeni dağıtım hiç yapılamazdı; uyuyan makine ise birkaç saniyede uyanır.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>ucretsiz-alternatifler</b></p>
+  <h2>Aynı Docker imajı, başka platformlar</h2>
+  <div class="cols w64 mid">
+    <table style="font-size:.56em">
+      <tr><th>Platform</th><th>Ücretsiz ne var?</th><th>Sınırlar</th><th>Kart?</th></tr>
+      <tr><td>Render</td><td>Web servisi; Dockerfile'dan da</td><td>Ayda 750 saat; 15 dk'da uyur; ücretsiz PostgreSQL <b>30 gün sonra biter</b>; disk kalıcı değil</td><td>Hayır</td></tr>
+      <tr><td>Railway</td><td>30 gün deneme + bir kerelik 5 $</td><td>Sonra ayda 1 $ kredi, devretmez</td><td>Yazmıyor</td></tr>
+      <tr><td>Cloud Run</td><td>Kalıcı: 2 M istek, 180 bin vCPU-sn</td><td>İstek yokken sıfıra iner</td><td><b>Evet</b></td></tr>
+      <tr><td>Koyeb</td><td>Bir Free Instance: 512 MB, 0,1 vCPU</td><td>Frankfurt/Washington; 1 saatte uyur; “üretim için değil”</td><td>Yazmıyor</td></tr>
+      <tr><td>Fly.io</td><td>Kartsız 1 $ (7 gün); kartla ayda 5 $</td><td>En çok 3 makine; aşılınca ayın tamamı</td><td>5 $ için evet</td></tr>
+    </table>
+    <div class="card hl">
+      <h3>Öğrenciler için pratik öneri</h3>
+      <ul class="s">
+        <li><b>Ön uç + Supabase</b>: sunucuya hiç gerek yok. Sayfa Pages/Netlify/Vercel'de.</li>
+        <li><b>Kendi arka ucu olan küçük proje</b>: Render ücretsiz; uyumayı kabul edin.</li>
+        <li><b>Kartınız varsa</b>: Cloud Run kotası çoğunlukla yeter; <b>bütçe uyarısı</b> kurun.</li>
+        <li><b>Fly.io</b>: 1 $ ve 7 gün öğrenmeye yeter.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Tablo kitabın Ekim 2026 notu; Fly.io satırı 1 Aralık 2026'da güncellendi.</p>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>kaybolan-kayitlar</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Yapay zekâ “SQLite ile yap ve Render'da yayınla” isteğinizi yerine getirdi. Ertesi gün küçük bir düzeltme için <code>git push</code> yapınca bütün kullanıcı kayıtları kayboluyor. Ne oldu?</h2>
+  <div class="quiz" data-a="3">
+    <button>Uygulama yazarken alınan kopya yarım kaldı; dosya bozuldu</button>
+    <button>Yabancı anahtar denetimi kapalıydı; sahipsiz kayıtlar silindi</button>
+    <button>Dosya geçici diskteydi; yeniden dağıtımda disk sıfırdan kuruldu</button>
+  </div>
+  <div class="exp">PaaS'larda dosya sistemi çoğunlukla geçicidir; kalıcı disk ayrıca (çoğu zaman ücretli) eklenir. Yapay zekâ bu isteği sorgulamadan yerine getirebilir. Yayından önce sorun: <b>veri hangi klasörde, o klasör yeni dağıtımdan sonra yerinde kalıyor mu?</b> Kolay çözüm: veriyi Supabase ya da Neon gibi yönetilen bir veritabanında tutmak.</div>
+</section>
+
+<!-- ===================== 5b · VPS ADIM ADIM ===================== -->
+<section data-ch="yayin">
+  <p class="kicker">yayin / <b>vps / yol-haritasi</b></p>
+  <h2>Kendi sunucunuz (VPS): dokuz adım</h2>
+  <div class="ideas">
+    <div><span class="no">1</span><b>🖥 Sunucu kiralayın</b>Ubuntu 24.04 LTS, 1–2 GB, Frankfurt/Amsterdam</div>
+    <div><span class="no">2</span><b>🔑 SSH anahtarıyla bağlanın</b><code>ssh-keygen</code>, açık anahtar panele</div>
+    <div><span class="no">3</span><b>🛡 İlk on dakika: güvenlik</b>Güncelleme, kendi kullanıcınız, güvenlik duvarı</div>
+    <div><span class="no">4</span><b>📦 Dosyaları taşıyın</b>git, scp, rsync, SFTP; <b>FTP değil</b></div>
+    <div><span class="no">5</span><b>⚙️ Uygulamayı kurun</b>Çalışma ortamı, bağımlılıklar, <code>.env</code></div>
+    <div><span class="no">6</span><b>🔁 Servis yapın</b>systemd: arka planda çalışsın, çökerse kalksın</div>
+    <div><span class="no">7</span><b>🌐 Alan adı ve DNS</b>Alan adını alın, A kaydı sunucunun IP'sini göstersin</div>
+    <div><span class="no">8</span><b>🔒 Ters vekil ve HTTPS</b>nginx ya da Caddy; certbot ile sertifika</div>
+    <div><span class="no">9</span><b>💾 Yedek ve izleme</b>Yedek başka yerde; geri yüklemeyi deneyin</div>
+  </div>
+  <p class="s c" style="margin-top:.7em">PaaS'ta bu adımların çoğunu platform yapar. VPS'te <b>hepsi sizin</b>; karşılığında tam kontrol ve sabit, düşük fiyat.</p>
+  <aside class="notes">Bu dokuz adımı sırayla göreceğiz. Her adımda yapay zekâdan yardım alınabilir ama komutları anlamadan çalıştırmamak gerekiyor: sunucuda yanlış bir komutun geri alma düğmesi yok.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 1-sunucu</b></p>
+  <h2>1 · Sunucu kiralamak: neye bakmalı?</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <p class="s">Bir veri merkezindeki güçlü bilgisayarın size ayrılmış dilimi: 7/24 açık, sabit IP'li, ekransız bir Linux.</p>
+      <ul class="s">
+        <li><b>Konum:</b> Türkiye → Frankfurt/Amsterdam ~40–60 ms; ABD 120–200 ms. Kişisel veride KVKK: veri hangi ülkede?</li>
+        <li><b>Boyut:</b> 1–2 GB bellek, 1 vCPU, 25 GB disk. 512 MB'ta <code>npm install</code> belleği bitirebilir.</li>
+        <li><b>Fiyat:</b> IPv4, yedek, KDV dahil mi? Dolar/avro mu, TL mi?</li>
+        <li><b>Seçenekler:</b> DigitalOcean, Hetzner, Vultr, Linode, Lightsail; TL ile ödenen yerli firmalar.</li>
+      </ul>
+      <p class="xs">Öğrenciye kredi: GitHub Student Pack (Azure 100 $), Azure for Students, Oracle “Always Free”. Kart isteyen her yerde <b>bütçe uyarısı</b> kurun.</p>
+    </div>
+    <figure><img src="assets/img/do-fiyat.png" style="max-height:300px" alt="DigitalOcean Basic Droplet tablosu: 512 MiB 4 $/ay, 1 GiB 6 $/ay, 2 GiB 12 $/ay..."><figcaption>Fiyat tablosu okumak: bellek, vCPU, trafik, disk, aylık ücret</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 2-ssh</b></p>
+  <h2>2 · SSH: şifre yerine anahtarla bağlanmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="term" data-t="kendi bilgisayarınızda (Windows PowerShell, macOS, Linux)"><span class="p">$</span> ssh-keygen -t ed25519 -C "ogrenci@okul.edu.tr"   <span class="c"># sorulara Enter</span>
+<span class="p">$</span> cat ~/.ssh/id_ed25519.pub
+<span class="o">ssh-ed25519 AAAA…  ← açık anahtar: panele bu yapıştırılır</span></div>
+      <p class="s">Panelde sunucuyu açarken “SSH key” alanına <b>açık</b> anahtarı yapıştırın; sağlayıcı bir IP verir.</p>
+      <div class="term" data-t="bağlanmak"><span class="p">$</span> ssh root@203.0.113.10
+<span class="o">The authenticity of host '203.0.113.10' can't be established.
+Are you sure you want to continue connecting (yes/no)?</span> yes</div>
+      <p class="xs"><b>Özel anahtar</b> (<code>id_ed25519</code>) bilgisayarınızdan çıkmaz; kimseyle, yapay zekâ sohbetiyle bile paylaşılmaz.</p>
+    </div>
+    <figure><img src="assets/img/ssh-akisi.svg" style="max-height:340px" alt="SSH akışı: TCP bağlantısı, anahtar değişimi, sunucu parmak izinin known_hosts ile doğrulanması, istemcinin özel anahtarla imzası, şifreli oturum."><figcaption>İlk bağlantıdaki “yes/no” sorusu sunucunun parmak izini kaydeder. Şema: Güvenç Usanmaz, Linux Komut Satırı Eğitimi.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 3-ilk-on-dakika</b></p>
+  <h2>3 · İlk on dakika: sunucuyu güvenli hâle getirin</h2>
+  <div class="cols w64 mid">
+    <div class="term" data-t="root olarak"><span class="p">#</span> apt update &amp;&amp; apt upgrade -y                    <span class="c"># güvenlik güncellemeleri</span>
+<span class="p">#</span> adduser ogrenci                                 <span class="c"># root yerine kendi kullanıcınız</span>
+<span class="p">#</span> usermod -aG sudo ogrenci                         <span class="c"># yönetici yetkisi</span>
+<span class="p">#</span> rsync -a ~/.ssh /home/ogrenci/ &amp;&amp; chown -R ogrenci:ogrenci /home/ogrenci/.ssh
+<span class="p">#</span> ufw allow OpenSSH &amp;&amp; ufw allow 80 &amp;&amp; ufw allow 443 &amp;&amp; ufw enable
+<span class="p">#</span> apt install -y unattended-upgrades fail2ban      <span class="c"># otomatik güncelleme, deneme engeli</span>
+
+<span class="c"># YENİ bir pencerede: ssh ogrenci@203.0.113.10 ile girebildiğinizi deneyin. Sonra:</span>
+<span class="p">$</span> sudo nano /etc/ssh/sshd_config
+<span class="o">  PermitRootLogin no
+  PasswordAuthentication no</span>
+<span class="p">$</span> sudo systemctl restart ssh</div>
+    <div class="stack">
+      <div class="stat bad sm">dakikalar</div>
+      <p class="s">İnternete açılan her sunucu dakikalar içinde otomatik şifre deneme saldırılarıyla karşılaşır.</p>
+      <div class="dikkat"><b>Sırayı karıştırmayın</b>Yeni kullanıcıyla girebildiğinizi görmeden root ve şifreli girişi kapatırsanız kendinizi dışarıda bırakırsınız. Kurtarıcı: sağlayıcı panelindeki tarayıcı konsolu.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / soru</b></p>
+  <span class="qmark">Soru</span>
+  <h2>Yeni VPS'inizde <code>ogrenci</code> kullanıcısını açtınız, SSH anahtarını ona da tanıttınız. Sırada <code>PermitRootLogin no</code> ve <code>PasswordAuthentication no</code> var. Bunlardan önce hangi adım şarttır?</h2>
+  <div class="quiz" data-a="3">
+    <button>Açık root oturumunu kapatmak; açık kalırsa ayar işlemez</button>
+    <button>Önce <code>sudo systemctl restart ssh</code> ile SSH'yi yeniden başlatmak</button>
+    <button>Yeni bir pencerede <code>ssh ogrenci@…</code> ile girebildiğinizi denemek</button>
+  </div>
+  <div class="exp">Yeni kullanıcıyla girebildiğinizi görmeden root girişini kapatırsanız kendinizi dışarıda bırakabilirsiniz. Açık root oturumunu kapatmak geri dönüş yolunu keser; yeniden başlatma, ayarı değiştirdikten sonraki adımdır.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 4-dosya-tasima</b></p>
+  <h2>4 · Dosyaları sunucuya göndermek</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="card bad"><h3>FTP (1971)</h3><p class="s">FileZilla'da adres, kullanıcı, şifre; sürükle-bırak. Sorun: şifre ve dosyalar <b>şifrelenmeden</b> gider; aynı Wi-Fi'daki biri okuyabilir. Paylaşımlı hostingde mecbursanız en azından FTPS.</p></div>
+      <div class="card good"><h3>SFTP</h3><p class="s">SSH'nin içinden, şifreli çalışır; SSH varsa hazırdır. FileZilla'da <code>sftp://203.0.113.10</code>, kapı 22, aynı SSH anahtarı. Windows'ta WinSCP.</p></div>
+      <p class="xs">VS Code <b>Remote - SSH</b>: sunucudaki dosyaları kendi bilgisayarınızdaymış gibi açar. Unutmayın: ajan artık <b>canlı sunucuda</b> komut çalıştırıyor.</p>
+    </div>
+    <div class="stack">
+      <div class="term" data-t="komut satırından"><span class="p">$</span> scp rapor.pdf ogrenci@203.0.113.10:/home/ogrenci/
+<span class="p">$</span> scp -r ./dist ogrenci@203.0.113.10:/var/www/sitem/
+<span class="p">$</span> rsync -avz --delete ./dist/ ogrenci@203.0.113.10:/var/www/sitem/  <span class="c"># yalnızca değişenler</span></div>
+      <div class="fikir"><b>En düzenlisi: git</b>Kodu GitHub'a gönderin, sunucuda <code>git clone</code>, sonra her güncellemede <code>git pull</code>. Hangi sürümün yayında olduğunu bilirsiniz; sorun çıkarsa önceki commit'e dönersiniz.</div>
+      <div class="dikkat"><b><code>.env</code> git'e girmez</b>Gizli değerler sunucuda ayrıca, elle oluşturulur.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 5-6-uygulama-ve-servis</b></p>
+  <h2>5–6 · Uygulamayı kurmak ve servis yapmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="term" data-t="5 · kurulum (ogrenci olarak)"><span class="p">$</span> sudo apt install -y nodejs npm git nginx
+<span class="p">$</span> sudo mkdir -p /var/www/kulup &amp;&amp; sudo chown ogrenci /var/www/kulup
+<span class="p">$</span> git clone https://github.com/kullanici/kulup.git /var/www/kulup
+<span class="p">$</span> cd /var/www/kulup &amp;&amp; npm ci --omit=dev
+<span class="p">$</span> sudo nano /etc/kulup.env &amp;&amp; sudo chmod 600 /etc/kulup.env  <span class="c"># sırlar</span>
+<span class="p">$</span> node server.js                   <span class="c"># deneme: çalışıyor mu? Ctrl+C</span></div>
+      <p class="s">Sorun: SSH penceresini kapatınca <code>node server.js</code> da kapanır; çökünce kimse kaldırmaz. Çözüm: <b>systemd servisi</b>.</p>
+      <p class="xs">Python'da aynı iş: <code>python3 -m venv</code>, <code>pip install -r requirements.txt</code>, <code>gunicorn</code>. Ya da hepsi Docker ile: <code>docker compose up -d</code>.</p>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="6 · /etc/systemd/system/kulup.service">[<span class="k">Unit</span>]
+<span class="t">Description</span>=Kulüp uygulaması
+<span class="t">After</span>=network.target
+
+[<span class="k">Service</span>]
+<span class="t">User</span>=ogrenci                        <span class="c"># root olarak değil</span>
+<span class="t">WorkingDirectory</span>=/var/www/kulup
+<span class="t">EnvironmentFile</span>=/etc/kulup.env      <span class="c"># sırlar burada, koda gömülü değil</span>
+<span class="t">ExecStart</span>=/usr/bin/node server.js
+<span class="t">Restart</span>=always                      <span class="c"># çökerse yeniden başlat</span>
+
+[<span class="k">Install</span>]
+<span class="t">WantedBy</span>=multi-user.target           <span class="c"># sunucu açılınca başlasın</span></div>
+      <div class="term" data-t="servisi yönetmek"><span class="p">$</span> sudo systemctl daemon-reload
+<span class="p">$</span> sudo systemctl enable --now kulup   <span class="c"># şimdi başlat + açılışta başlat</span>
+<span class="p">$</span> systemctl status kulup
+<span class="p">$</span> journalctl -u kulup -f             <span class="c"># kayıtları canlı izle</span></div>
+    </div>
+  </div>
+  <aside class="notes">Uygulama yalnızca 127.0.0.1:3000'de dinlesin; dışarıdan doğrudan erişilmesin. Dışarıyla nginx konuşacak (8. adım). Kitaptaki deneyde yerel bir model veritabanı şifresini servis dosyasına düz yazmıştı; EnvironmentFile ve chmod 600 bu yüzden.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 7-alan-adi-dns</b></p>
+  <h2>7 · Alan adı almak ve DNS ayarlamak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <ol class="s">
+        <li><b>Kayıt şirketi seçin:</b> Cloudflare Registrar, Porkbun, Namecheap; <code>.com.tr</code> için Türkiye'deki kayıt kuruluşları (TL fatura).</li>
+        <li><b>Hesapta iki aşamalı doğrulama</b> ve <b>otomatik yenileme</b> açık olsun.</li>
+        <li><b>DNS'e A kaydı ekleyin:</b> <code>sitem.com → 203.0.113.10</code>; <code>www</code> için CNAME.</li>
+        <li><b>Kontrol edin:</b> <code>dig +short sitem.com</code> sunucunun IP'sini dönüyor mu?</li>
+      </ol>
+      <table style="font-size:.54em">
+        <tr><th>Kayıt</th><th>Ne söyler?</th></tr>
+        <tr><td><code>A</code> / <code>AAAA</code></td><td>Adın IPv4 / IPv6 adresi</td></tr>
+        <tr><td><code>CNAME</code></td><td>Takma ad: <code>www.sitem.com → sitem.com</code></td></tr>
+        <tr><td><code>MX</code> · <code>TXT</code></td><td>E-posta sunucusu · doğrulama, SPF</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="card acc"><h3>💸 Uzantı tuzağı</h3><p class="s">İlk yıl ucuz, yenileme pahalı. Kitaptaki ekran görüntüsü (1 Aralık 2026): <code>.xyz</code> 1,50 $ → yenileme 14,45 $; <code>.online</code> 2,50 $ → 29,64 $. <code>.com</code> her yıl ~11,6 $. <code>.com.tr</code> artık belgesiz, ilk gelen alır.</p></div>
+      <div class="card"><h3>⏱ TTL</h3><p class="s">Cevabın önbellekte durma süresi. Yeni kayıt birkaç dakika–saat içinde yayılır. Sunucu taşımadan <b>bir gün önce</b> TTL'yi düşürün.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 8-nginx-https</b></p>
+  <h2>8 · Ters vekil ve HTTPS sertifikası</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="/etc/nginx/sites-available/kulup"><span class="k">server</span> {
+    <span class="t">server_name</span> sitem.com www.sitem.com;
+    <span class="k">location</span> / {
+        <span class="t">proxy_pass</span> http://127.0.0.1:3000;     <span class="c"># uygulama içeride</span>
+        <span class="t">proxy_set_header</span> Host $host;
+        <span class="t">proxy_set_header</span> X-Real-IP $remote_addr;
+        <span class="t">proxy_set_header</span> X-Forwarded-For $proxy_add_x_forwarded_for;
+        <span class="t">proxy_set_header</span> X-Forwarded-Proto $scheme;
+    }
+}</div>
+      <div class="term" data-t="etkinleştir, sına, sertifika al"><span class="p">$</span> sudo ln -s /etc/nginx/sites-available/kulup /etc/nginx/sites-enabled/
+<span class="p">$</span> sudo nginx -t &amp;&amp; sudo systemctl reload nginx   <span class="c"># önce sına, sonra yükle</span>
+<span class="p">$</span> sudo certbot --nginx -d sitem.com -d www.sitem.com
+<span class="p">$</span> sudo certbot renew --dry-run                  <span class="c"># yenileme çalışıyor mu?</span></div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Neden ters vekil?</h3><p class="s">nginx 443'te HTTPS'i karşılar, isteği içerideki 3000'e iletir. Uygulama dışarıya hiç açılmaz.</p></div>
+      <div class="card"><h3>🔒 Let's Encrypt + certbot</h3><p class="s">Ücretsiz sertifika; certbot nginx ayarını düzenler ve kendiliğinden yeniler (bugün 90 günlük). Elle yenilemeyin.</p></div>
+      <div class="code" data-f="daha kısası: Caddyfile (HTTPS kendiliğinden)">sitem.com {
+    <span class="f">reverse_proxy</span> 127.0.0.1:3000
+}</div>
+      <p class="xs">Cloudflare vekili kullanırsanız kip <b>Full (strict)</b> olmalı; “Flexible” kilidi gösterir ama yolun yarısı şifresizdir.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 9-hepsi-bir-arada</b></p>
+  <h2>9 · Hepsi bir arada: bir isteğin yolu, yedek ve izleme</h2>
+  <div class="cols w64 mid">
+    <figure><img src="assets/img/m34-7-yol.svg" style="max-height:430px" alt="Alan adı ornekkulup.com, DNS'te A kaydı 203.0.113.10'u gösterir; isteğe bağlı Cloudflare vekili; HTTPS ile 443 kapısından VPS'teki ters vekile (nginx ya da Caddy, Let's Encrypt sertifikası); oradan 3000 kapısındaki Node.js uygulamasına; uygulama 5432'deki PostgreSQL'e; pg_dump ile yedek başka bir yerde."></figure>
+    <div class="stack">
+      <div class="card"><h3>💾 Yedek</h3><p class="s">Her gece <code>pg_dump</code>, sunucunun <b>dışına</b> (başka bir depolama, başka bir sağlayıcı). Ayda bir yeni bir veritabanına geri yükleyip deneyin.</p></div>
+      <div class="card"><h3>📈 İzleme</h3><p class="s">UptimeRobot dakikada bir adresi yoklar; hatalar Sentry'de; <code>journalctl</code>, <code>df -h</code>, <code>free -h</code>, <code>htop</code>.</p></div>
+      <p class="xs">Arada bir yol: <b>Coolify</b> ya da <b>Dokploy</b> kendi VPS'inize Render benzeri bir panel ekler; 5–8. adımların çoğunu üstlenir.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / guvenlik-kontrol-listesi</b></p>
+  <h2>VPS güvenlik kontrol listesi</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>🚪 Giriş ve kapılar</h3>
+      <ul class="s">
+        <li>Yalnızca SSH anahtarı; root ve şifreli giriş kapalı</li>
+        <li>Güvenlik duvarı: yalnızca 22, 80, 443. Veritabanı (5432) ve uygulama (3000) <b>dışarıya kapalı</b></li>
+        <li>Docker'ın yayınladığı kapılar ufw'yi atlayabilir: <code>127.0.0.1:3000:3000</code> diye bağlayın</li>
+        <li>fail2ban: tekrar tekrar deneyen IP'yi engeller</li>
+        <li>Dışarıdan kontrol: <code>nmap sitem.com</code> ya da <code>ss -tlnp</code> ile açık kapıları görün</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔐 Sırlar, güncelleme, yedek</h3>
+      <ul class="s">
+        <li>Uygulama root olarak değil, kendi kullanıcısıyla çalışır</li>
+        <li>Sırlar <code>EnvironmentFile</code>'da, <code>chmod 600</code>; git geçmişinde yok</li>
+        <li>Otomatik güvenlik güncellemeleri açık; arada <code>apt upgrade</code> ve yeniden başlatma</li>
+        <li>Her zaman HTTPS; <code>certbot renew --dry-run</code> başarılı</li>
+        <li>Yedek başka yerde ve denenmiş; alan adı ve sağlayıcı hesabında iki aşamalı doğrulama</li>
+      </ul>
+    </div>
+  </div>
+  <div class="dikkat" style="margin-top:14px"><b>Ajanın yazdığı sunucu komutlarını okuyun</b>Kitabın deneyinde yerel bir model güvenlik duvarında 3000 ve 5432'yi internete açtı, veritabanı şifresini servis dosyasına düz yazdı ve SSH'ye izin vermeden güvenlik duvarını açtı. Sunucuda geri alma düğmesi yok: <code>nginx -t</code> ile sınayın, komutu anlamadan çalıştırmayın.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps-mi-paas-mi</b></p>
+  <h2>VPS mi, PaaS mı? Kolaylık ile kontrol arasında bir seçim</h2>
+  <div class="cols mid">
+    <table>
+      <tr><th></th><th>VPS</th><th>PaaS</th></tr>
+      <tr><td>Linux ve terminal</td><td>Şart</td><td>Gerekmez</td></tr>
+      <tr><td>HTTPS sertifikası</td><td>Siz kurarsınız</td><td>Otomatik</td></tr>
+      <tr><td>Güvenlik güncellemeleri</td><td>Sizin işiniz</td><td>Sağlayıcının</td></tr>
+      <tr><td>Ölçekleme</td><td>Elle</td><td>Çoğunlukla otomatik</td></tr>
+      <tr><td>Maliyet</td><td>Sabit ve düşük</td><td>Ücretsiz başlar, kullanıma göre artar</td></tr>
+      <tr><td>Kontrol</td><td>Tam</td><td>Sınırlı</td></tr>
+    </table>
+    <div class="prompt" data-l="Yayın planı · komut çalıştırmadan">Ubuntu 24.04 kurulu bir VPS'e bu Node.js + PostgreSQL uygulamasını yayınlamak istiyorum. Komutları çalıştırma; her komutun ne yaptığını açıklayan bir yayın planı ve betik yaz:
+1) Node.js ve PostgreSQL kur; veritabanı yalnızca içeriden erişilsin.
+2) Projeyi git clone ile çek; sırları /etc/kulup.env'e benim yazmamı iste.
+3) Uygulamayı root olmayan bir kullanıcıyla systemd servisi yap.
+4) nginx ters vekil + Let's Encrypt ile HTTPS.
+5) ufw ile yalnızca 22, 80, 443; şifreyle SSH girişini kapat (önce yeni kullanıcıyla girişi test ettir).
+6) Veritabanını her gece sunucunun dışına yedekle.
+Her adımın sonunda neyi kontrol etmem gerektiğini yaz.</div>
+  </div>
+</section>
+
+<!-- ===================== 6 · CANLIDA ===================== -->
+<section class="bolum" data-ch="canli">
+<div class="izgara">
+  <div class="no">6<small>6. durak</small></div>
+  <div>
+    <h1>Canlıda: gerçek kullanıcılar gelince</h1>
+    <p>Yayına almak bitiş değil, başlangıç. Ortamlar, yedek, izleme; sonra önbellek ve büyüme. Ve en önemlisi: ölçmeden büyütmemek.</p>
+    <ul class="cipler"><li>Ortamlar, yedek, izleme</li><li>Önbellek</li><li>Büyüyünce</li><li>Yapay zekâyla tam yığın</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>ortamlar-yedek-izleme</b></p>
+  <h2>Gerçek kullanıcılar geldiğinde başlayan sorumluluklar</h2>
+  <div class="cols w64 mid">
+    <div class="ideas c2">
+      <div><span class="ic">🧪</span><b>Ortamları ayırın</b>Geliştirme · deneme (staging) · canlı (production). Her birinin veritabanı ve anahtarları ayrı. Kitaptaki olay: deneme ortamındaki bir ajan canlı anahtarına ulaşıp veritabanını sildi.</div>
+      <div><span class="ic">📜</span><b>Migration dosyaları</b>Şema değişiklikleri dosyayla; deneme ve canlıya aynı şekilde uygulanır.</div>
+      <div><span class="ic">💾</span><b>Yedek ve geri yükleme</b>Yedek başka yerde dursun; aynı sunucudaki yedek sunucuyla gider. <b>Denenmemiş yedek, yedek değildir.</b></div>
+      <div><span class="ic">📈</span><b>İzleyin</b>UptimeRobot dakikada bir kontrol eder; hatalar Sentry'de toplanır; loglar düzenli okunur. Harcama uyarıları açık.</div>
+    </div>
+    <figure><img src="assets/img/mu-10x.png" style="max-height:400px" alt="İki kareli karikatür: 'Vay! Son commit arka ucun performansını 10 kat artırdı!' 'Hehe, biliyorum! Alakasız bir soru: veritabanını yedekliyor muyuz?'"><figcaption>“10 kat.” <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>onbellek</b></p>
+  <h2>Önbellek: aynı cevabı yeniden kullanmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <figure><img src="assets/img/m34-5-katmanlar.svg" style="max-height:290px" alt="Sayfadaki kod fetch ile istek atar; istek önce tarayıcının önbelleğine (yalnız bu kullanıcının), yoksa CDN önbelleğine (bütün kullanıcıların), yoksa uygulama önbelleğine (Redis), yoksa veritabanına (asıl kayıt) gider."></figure>
+      <p class="s">Önbellek bir fotokopidir: hızlıdır ama <b>orijinal değişince eskir</b>.</p>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="doğru düzen: Cache-Control başlıkları">index.html          <span class="t">Cache-Control</span>: <span class="s">no-cache</span>             <span class="c"># her seferinde sor</span>
+uygulama.a2f9.js    <span class="t">Cache-Control</span>: <span class="s">max-age=31536000, immutable</span>
+                                            <span class="c"># adı sürümlü: bir yıl sakla</span>
+/api/profilim       <span class="t">Cache-Control</span>: <span class="s">private</span>              <span class="c"># CDN saklamasın</span></div>
+      <div class="dikkat"><b>Önce ölçün</b>Kitaptaki deneyde yavaş sorguyu (1,5–7,7 s) Redis değil, bir <b>dizin</b> 2,6 ms'ye indirdi. Önbellek, eskiyen veri sorununu da beraberinde getirir.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>onbellek / soru</b></p>
+  <span class="qmark">Tahmin edin</span>
+  <h2>Sunucunuz <code>index.html</code>'e <code>Cache-Control: max-age=31536000</code> (bir yıl) veriyor. Bugün yeni sürümü yayınladınız. Dün siteye girmiş biri bugün açarsa ne görür?</h2>
+  <div class="quiz" data-a="2">
+    <button>Yeni sürümü; yayınlayınca önbellek kendiliğinden silinir</button>
+    <button>Eski sürümü; tarayıcı sunucuya hiç sormaz</button>
+    <button>Boş bir sayfa; eski ve yeni dosyalar karışır</button>
+  </div>
+  <div class="exp">Bir yıl “taze” denen dosya için tarayıcı sunucuya istek bile göndermez. Bu yüzden <code>index.html</code> <code>no-cache</code> olmalı; uzun önbellek yalnızca adı her sürümde değişen dosyalara verilir. (Kitap 34.7, üç düzen deneyi)</div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>buyuyunce</b></p>
+  <h2>Büyüyünce ne olur? Önce ölç, sonra değiştir</h2>
+  <div class="cols w64 mid">
+    <div class="stack">
+      <table>
+        <tr><th>Kulüp sayfası: değişiklik</th><th>Sayfa/sn</th><th>p95</th><th>Darboğaz</th></tr>
+        <tr><td>Başlangıç</td><td>2,2</td><td>5,5 s</td><td>Veritabanı %99</td></tr>
+        <tr><td>+ ikinci uygulama kabı ve yük dengeleyici</td><td>2,4</td><td>5,2 s</td><td>Veritabanı</td></tr>
+        <tr><td>+ veritabanına iki çekirdek</td><td>2,8</td><td>4,0 s</td><td>Veritabanı</td></tr>
+        <tr><td><b>+ tek satır: bir dizin</b></td><td><b>1.490</b></td><td><b>25 ms</b></td><td>Uygulama</td></tr>
+      </table>
+      <p class="xs">Kitabın yük testi ölçümleri (k6, 34.10). Aynı deneyde yerel bir model “sitem yavaş” isteğine önce bölümleme, Redis, yük dengeleyici önerdi; dizini kısa geçti.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>📬 Yavaş işi istekten çıkarın: kuyruk</h3><p class="s">E-posta gönderimini isteğin içinde beklemek: 1 sn. Kuyruğa yazıp arka plandaki işçiye bırakmak: ~8 ms. Ama iş iki kez gelebilir; işçi buna göre yazılmalı.</p></div>
+      <figure><img src="assets/img/m34-8-kuyruk.svg" style="max-height:150px" alt="Tarayıcı uygulamaya gelir; uygulama PostgreSQL'e yazar ve işi Redis kuyruğuna yazar; arka plandaki işçi işi alıp yavaş e-posta hizmetine gönderir."></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>mimari-sisme</b></p>
+  <span class="qmark">Tartışın</span><button class="timer" data-s="180"></button>
+  <h2>Kulüp etkinlik uygulamanız için bir ajana mimari sordunuz</h2>
+  <p class="disc-q">Cevap akıcı, doğru ve kendinden emin: <b>mikroservisler, bir mesaj kuyruğu, Kubernetes, bir önbellek ve bir API geçidi.</b> Ne yaparsınız?</p>
+  <div class="views fragment"><b>Her parça için sorun: bunu hangi gereksinim zorunlu kılıyor?</b> Bu mimari sizinkinden bin kat büyük bir şirket için. Her parça ayrı bir yedekleme, güncelleme ve güvenlik işi getirir. Gösterebileceğiniz bir gereksinim yoksa <b>sıkıcı ve basit varsayılanda kalın: tek uygulama, tek veritabanı.</b></div>
+  <div class="card fragment" style="margin-top:14px">
+    <h3>Bir kararı yazmak: “Veritabanı: PostgreSQL kullanıyoruz.” Eksik olan ne?</h3>
+    <div class="ideas c5" style="margin-top:8px">
+      <div><b>Gereksinim</b>Hangisi bu kararı gerektirdi?</div>
+      <div><b>Bağlam</b>Bu neden bir soruydu?</div>
+      <div><b>Karar</b>Bir iki cümle.</div>
+      <div><b>Reddedilen</b>Hangi seçenek, neden?</div>
+      <div><b>Bedeli</b>Neye mal oldu?</div>
+    </div>
+    <p class="xs" style="margin-top:8px">Ajanlar her oturuma hafızasız başlar; bu kayıtlar onlara da yol gösterir.</p>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>tam-yigin-yapay-zeka</b></p>
+  <h2>Lovable, Bolt, v0, Replit: birkaç saatte prototip</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="logolar"><span><img class="logo" src="assets/img/logo/ai-lovable-color.svg" alt="">Lovable</span><span><img class="logo mono" src="assets/img/logo/ai-v0.svg" alt="">v0</span><span><img class="logo" src="assets/img/logo/ai-replit-color.svg" alt="">Replit</span><span>⚡ Bolt.new</span></div>
+      <p class="s">Lovable ve Bolt veritabanı ve giriş için Supabase bağlar; Replit kendi veritabanını ve yayınını sunar; v0'ın ön ucu Vercel'de yayınlanır. Yayına çıkmadan beş kontrol:</p>
+      <ol class="s">
+        <li><b>RLS:</b> her tabloda açık mı? İkinci hesapla başkasının verisine ulaşabiliyor musunuz?</li>
+        <li><b>Gizli anahtarlar:</b> ön uca ücretli bir hizmetin anahtarı yazılmış mı?</li>
+        <li><b>Kod sizde mi:</b> GitHub'a aktarın; araç kapanırsa, kredi biterse?</li>
+        <li><b>Maliyet:</b> ücretsiz katman bitince faturayı kim ödeyecek?</li>
+        <li><b>Kişisel veri:</b> KVKK ve gizlilik metni.</li>
+      </ol>
+    </div>
+    <figure><img src="assets/img/mu-web-app-visualized.png" style="max-height:440px" alt="Bir web uygulamasının su tesisatı olarak çizimi: girdi bir musluktan akıyor, doğrulama, güvenlik, önbellek, bellek sızıntısı, kayıt tutucu ve 'özellikler' borularından geçip buluta çıkıyor."><figcaption>“Bir web uygulaması, görselleştirilmiş.” <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================== KAPANIŞ ===================== -->
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>hafta-sonu-projesi</b></p>
+  <span class="qmark pri">Deneyin</span>
+  <h2>Bir hafta sonu projesi: güvenli not uygulaması</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>Supabase</b>Ücretsiz proje; <code>notlar</code> tablosu, RLS açık</div>
+    <div><span class="n">2</span><b>Yaptırın</b><span class="xs">“Supabase Auth ile e-posta girişi olan, her kullanıcının yalnızca kendi notlarını görüp ekleyip silebildiği tek sayfalık not uygulaması. React ve Vite. RLS kurallarını SQL olarak ayrıca ver.”</span></div>
+    <div><span class="n">3</span><b>Yayınlayın</b>Netlify ya da Vercel (sayfa statik, veri Supabase'te)</div>
+    <div><span class="n">4</span><b>Saldırın</b>İki hesap. DevTools › Network'te Supabase isteğini bulun, curl ile tekrarlayın. Ne dönüyor?</div>
+    <div><span class="n">5</span><b>Karşılaştırın</b>RLS'i kısa süre kapatıp 4'ü tekrarlayın, sonra <b>hemen</b> açın</div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <div class="card"><h3>➕ Bir adım daha</h3><p class="s">Aynı uygulamaya küçük bir Docker arka ucu ekleyip Render'ın ücretsiz planına çıkarın. Uyuma süresini kendiniz ölçün.</p></div>
+    <div class="card"><h3>🔎 Araştırın</h3><p class="s">Render, Railway, Fly.io'da 1 GB PostgreSQL'li bir Node uygulaması bugün ayda kaça? Fiyat sayfasını ve tarihini not edin.</p></div>
+  </div>
+</section>
+
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>ozet</b></p>
+  <h2>Akılda kalacaklar</h2>
+  <div class="ideas">
+    <div><span class="ic">🔄</span><b>Dinamik = sunucuda kod</b>Veri kaydı, gizli anahtar, ağır iş, dosya işleme: tarayıcının yapamadığını sunucu yapar. Güvenlik denetimi de orada.</div>
+    <div><span class="ic">🗄</span><b>Tablolar ve SQL</b>Şemayı asıl sorgularla isteyin, boş veritabanında deneyin. Girdi hep <code>?</code> ile.</div>
+    <div><span class="ic">⚡</span><b>Supabase + RLS</b>Publishable tarayıcıda, secret sunucuda. Her tabloda RLS; iki hesapla deneyin.</div>
+    <div><span class="ic">🧭</span><b>Üç soru</b>Kendi programım mı? Veri kaydı mı? Zamanlanmış veri mi? En basit yeterli yol.</div>
+    <div><span class="ic">🚀</span><b>Yayın</b>PaaS kolay; VPS dokuz adım: SSH anahtarı, güvenlik duvarı, git/SFTP, systemd, DNS, nginx + certbot, yedek.</div>
+    <div><span class="ic">📈</span><b>Canlıda</b>Ortamları ayır, yedeği dene, izle. Önce ölç; mimariyi gereksinim belirlesin.</div>
+  </div>
+  <div class="card hl" style="margin-top:16px"><p class="s" style="margin:0"><b>Tek cümleyle:</b> yapay zekâ kodu bir saniyede yazar; <b>ne isteyeceğini bilmek, sonucu denetlemek ve sorumluluğu almak</b> sizde kalır.</p></div>
+</section>
+
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>kaynaklar</b></p>
+  <h2>Kitapta okuyun</h2>
+  <div class="cols">
+    <ul class="s">
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-1-veritabani-ve-sqlite/">34.1 Veritabanı ve SQLite</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-2-veriyi-nasil-saklamali/">34.2 Veriyi nasıl saklamalı?</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-3-arka-uc/">34.3 Arka uç</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-4-kullanici-girisi-ve-guvenlik/">34.4 Kullanıcı girişi ve güvenlik</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-5-yayina-almak-uygulamami-nereye-koyarim/">34.5 Yayına almak: uygulamamı nereye koyarım?</a></li>
+    </ul>
+    <ul class="s">
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-6-supabasei-her-gun-kullanmak/">34.6 Supabase'i her gün kullanmak</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-7-tarayicida-saklamak-ve-onbellek/">34.7 Tarayıcıda saklamak ve önbellek</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-8-dinamik-sayfanin-kolay-yollari/">34.8 Dinamik sayfanın kolay yolları</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-9-kendi-sunucunuz-ve-alan-adiniz/">34.9 Kendi sunucunuz ve alan adınız</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-10-buyuyunce-ne-olur/">34.10 Büyüyünce ne olur?</a></li>
+    </ul>
+  </div>
+  <p class="s" style="margin-top:.6em">Her bölümün sonunda “Kendinizi sınayın” ve “Öğrenmek için sorun” kutuları var. Fiyat ve ücretsiz katman bilgileri tarihlidir: kullanmadan önce resmî sayfaya bakın.</p>
+</section>
+
+<section class="t" data-ch="son">
+<div class="izgara">
+  <div>
+    <p class="ust">Anadolu Üniversitesi · Yapay Zekâ Akademisi 2026</p>
+    <p class="kisim">TEŞEKKÜRLER</p>
+    <h1>Sorular?</h1>
+    <p class="alt">Dinamik web sayfaları: veriden yayına</p>
+    <div class="yazar"><img src="assets/img/logo/github.svg" alt=""><b>Güvenç Usanmaz</b> · <a href="https://github.com/gusanmaz">github.com/gusanmaz</a></div>
+    <p class="src">Kitap: <a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/">gusanmaz.github.io/yz-destekli-kodlama</a> · Şemalar ve ekran görüntüleri kitaptan; karikatürler MonkeyUser.</p>
+  </div>
+  <ol class="duraklar">
+    <li><span class="ik">🔄</span><div><b>Statikten dinamiğe</b><span>sunucuda kod</span></div></li>
+    <li><span class="ik">🗄</span><div><b>Veri</b><span>tablolar, SQL, ?</span></div></li>
+    <li><span class="ik">⚡</span><div><b>Supabase</b><span>iki anahtar, RLS</span></div></li>
+    <li><span class="ik">🧭</span><div><b>Kolay yollar</b><span>üç soru</span></div></li>
+    <li><span class="ik">🚀</span><div><b>Yayın</b><span>PaaS, Fly.io, VPS</span></div></li>
+    <li><span class="ik">📈</span><div><b>Canlıda</b><span>yedek, önce ölç</span></div></li>
+  </ol>
+</div>
+</section>
+
+</div>
+</div>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes.js"></script>
+<script src="vendor/reveal/plugin/zoom.js"></script>
+<script src="js/deck.js?v=1796130914"></script>
+<script src="js/dw.js?v=1796130914"></script>
+</body>
+</html>

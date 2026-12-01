@@ -1,0 +1,114 @@
+<!-- ===================== 6 · CANLIDA ===================== -->
+<section class="bolum" data-ch="canli">
+<div class="izgara">
+  <div class="no">6<small>6. durak</small></div>
+  <div>
+    <h1>Canlıda: gerçek kullanıcılar gelince</h1>
+    <p>Yayına almak bitiş değil, başlangıç. Ortamlar, yedek, izleme; sonra önbellek ve büyüme. Ve en önemlisi: ölçmeden büyütmemek.</p>
+    <ul class="cipler"><li>Ortamlar, yedek, izleme</li><li>Önbellek</li><li>Büyüyünce</li><li>Yapay zekâyla tam yığın</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>ortamlar-yedek-izleme</b></p>
+  <h2>Gerçek kullanıcılar geldiğinde başlayan sorumluluklar</h2>
+  <div class="cols w64 mid">
+    <div class="ideas c2">
+      <div><span class="ic">🧪</span><b>Ortamları ayırın</b>Geliştirme · deneme (staging) · canlı (production). Her birinin veritabanı ve anahtarları ayrı. Kitaptaki olay: deneme ortamındaki bir ajan canlı anahtarına ulaşıp veritabanını sildi.</div>
+      <div><span class="ic">📜</span><b>Migration dosyaları</b>Şema değişiklikleri dosyayla; deneme ve canlıya aynı şekilde uygulanır.</div>
+      <div><span class="ic">💾</span><b>Yedek ve geri yükleme</b>Yedek başka yerde dursun; aynı sunucudaki yedek sunucuyla gider. <b>Denenmemiş yedek, yedek değildir.</b></div>
+      <div><span class="ic">📈</span><b>İzleyin</b>UptimeRobot dakikada bir kontrol eder; hatalar Sentry'de toplanır; loglar düzenli okunur. Harcama uyarıları açık.</div>
+    </div>
+    <figure><img src="assets/img/mu-10x.png" style="max-height:400px" alt="İki kareli karikatür: 'Vay! Son commit arka ucun performansını 10 kat artırdı!' 'Hehe, biliyorum! Alakasız bir soru: veritabanını yedekliyor muyuz?'"><figcaption>“10 kat.” <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>onbellek</b></p>
+  <h2>Önbellek: aynı cevabı yeniden kullanmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <figure><img src="assets/img/m34-5-katmanlar.svg" style="max-height:290px" alt="Sayfadaki kod fetch ile istek atar; istek önce tarayıcının önbelleğine (yalnız bu kullanıcının), yoksa CDN önbelleğine (bütün kullanıcıların), yoksa uygulama önbelleğine (Redis), yoksa veritabanına (asıl kayıt) gider."></figure>
+      <p class="s">Önbellek bir fotokopidir: hızlıdır ama <b>orijinal değişince eskir</b>.</p>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="doğru düzen: Cache-Control başlıkları">index.html          <span class="t">Cache-Control</span>: <span class="s">no-cache</span>             <span class="c"># her seferinde sor</span>
+uygulama.a2f9.js    <span class="t">Cache-Control</span>: <span class="s">max-age=31536000, immutable</span>
+                                            <span class="c"># adı sürümlü: bir yıl sakla</span>
+/api/profilim       <span class="t">Cache-Control</span>: <span class="s">private</span>              <span class="c"># CDN saklamasın</span></div>
+      <div class="dikkat"><b>Önce ölçün</b>Kitaptaki deneyde yavaş sorguyu (1,5–7,7 s) Redis değil, bir <b>dizin</b> 2,6 ms'ye indirdi. Önbellek, eskiyen veri sorununu da beraberinde getirir.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>onbellek / soru</b></p>
+  <span class="qmark">Tahmin edin</span>
+  <h2>Sunucunuz <code>index.html</code>'e <code>Cache-Control: max-age=31536000</code> (bir yıl) veriyor. Bugün yeni sürümü yayınladınız. Dün siteye girmiş biri bugün açarsa ne görür?</h2>
+  <div class="quiz" data-a="2">
+    <button>Yeni sürümü; yayınlayınca önbellek kendiliğinden silinir</button>
+    <button>Eski sürümü; tarayıcı sunucuya hiç sormaz</button>
+    <button>Boş bir sayfa; eski ve yeni dosyalar karışır</button>
+  </div>
+  <div class="exp">Bir yıl “taze” denen dosya için tarayıcı sunucuya istek bile göndermez. Bu yüzden <code>index.html</code> <code>no-cache</code> olmalı; uzun önbellek yalnızca adı her sürümde değişen dosyalara verilir. (Kitap 34.7, üç düzen deneyi)</div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>buyuyunce</b></p>
+  <h2>Büyüyünce ne olur? Önce ölç, sonra değiştir</h2>
+  <div class="cols w64 mid">
+    <div class="stack">
+      <table>
+        <tr><th>Kulüp sayfası: değişiklik</th><th>Sayfa/sn</th><th>p95</th><th>Darboğaz</th></tr>
+        <tr><td>Başlangıç</td><td>2,2</td><td>5,5 s</td><td>Veritabanı %99</td></tr>
+        <tr><td>+ ikinci uygulama kabı ve yük dengeleyici</td><td>2,4</td><td>5,2 s</td><td>Veritabanı</td></tr>
+        <tr><td>+ veritabanına iki çekirdek</td><td>2,8</td><td>4,0 s</td><td>Veritabanı</td></tr>
+        <tr><td><b>+ tek satır: bir dizin</b></td><td><b>1.490</b></td><td><b>25 ms</b></td><td>Uygulama</td></tr>
+      </table>
+      <p class="xs">Kitabın yük testi ölçümleri (k6, 34.10). Aynı deneyde yerel bir model “sitem yavaş” isteğine önce bölümleme, Redis, yük dengeleyici önerdi; dizini kısa geçti.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>📬 Yavaş işi istekten çıkarın: kuyruk</h3><p class="s">E-posta gönderimini isteğin içinde beklemek: 1 sn. Kuyruğa yazıp arka plandaki işçiye bırakmak: ~8 ms. Ama iş iki kez gelebilir; işçi buna göre yazılmalı.</p></div>
+      <figure><img src="assets/img/m34-8-kuyruk.svg" style="max-height:150px" alt="Tarayıcı uygulamaya gelir; uygulama PostgreSQL'e yazar ve işi Redis kuyruğuna yazar; arka plandaki işçi işi alıp yavaş e-posta hizmetine gönderir."></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>mimari-sisme</b></p>
+  <span class="qmark">Tartışın</span><button class="timer" data-s="180"></button>
+  <h2>Kulüp etkinlik uygulamanız için bir ajana mimari sordunuz</h2>
+  <p class="disc-q">Cevap akıcı, doğru ve kendinden emin: <b>mikroservisler, bir mesaj kuyruğu, Kubernetes, bir önbellek ve bir API geçidi.</b> Ne yaparsınız?</p>
+  <div class="views fragment"><b>Her parça için sorun: bunu hangi gereksinim zorunlu kılıyor?</b> Bu mimari sizinkinden bin kat büyük bir şirket için. Her parça ayrı bir yedekleme, güncelleme ve güvenlik işi getirir. Gösterebileceğiniz bir gereksinim yoksa <b>sıkıcı ve basit varsayılanda kalın: tek uygulama, tek veritabanı.</b></div>
+  <div class="card fragment" style="margin-top:14px">
+    <h3>Bir kararı yazmak: “Veritabanı: PostgreSQL kullanıyoruz.” Eksik olan ne?</h3>
+    <div class="ideas c5" style="margin-top:8px">
+      <div><b>Gereksinim</b>Hangisi bu kararı gerektirdi?</div>
+      <div><b>Bağlam</b>Bu neden bir soruydu?</div>
+      <div><b>Karar</b>Bir iki cümle.</div>
+      <div><b>Reddedilen</b>Hangi seçenek, neden?</div>
+      <div><b>Bedeli</b>Neye mal oldu?</div>
+    </div>
+    <p class="xs" style="margin-top:8px">Ajanlar her oturuma hafızasız başlar; bu kayıtlar onlara da yol gösterir.</p>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">canli / <b>tam-yigin-yapay-zeka</b></p>
+  <h2>Lovable, Bolt, v0, Replit: birkaç saatte prototip</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="logolar"><span><img class="logo" src="assets/img/logo/ai-lovable-color.svg" alt="">Lovable</span><span><img class="logo mono" src="assets/img/logo/ai-v0.svg" alt="">v0</span><span><img class="logo" src="assets/img/logo/ai-replit-color.svg" alt="">Replit</span><span>⚡ Bolt.new</span></div>
+      <p class="s">Lovable ve Bolt veritabanı ve giriş için Supabase bağlar; Replit kendi veritabanını ve yayınını sunar; v0'ın ön ucu Vercel'de yayınlanır. Yayına çıkmadan beş kontrol:</p>
+      <ol class="s">
+        <li><b>RLS:</b> her tabloda açık mı? İkinci hesapla başkasının verisine ulaşabiliyor musunuz?</li>
+        <li><b>Gizli anahtarlar:</b> ön uca ücretli bir hizmetin anahtarı yazılmış mı?</li>
+        <li><b>Kod sizde mi:</b> GitHub'a aktarın; araç kapanırsa, kredi biterse?</li>
+        <li><b>Maliyet:</b> ücretsiz katman bitince faturayı kim ödeyecek?</li>
+        <li><b>Kişisel veri:</b> KVKK ve gizlilik metni.</li>
+      </ol>
+    </div>
+    <figure><img src="assets/img/mu-web-app-visualized.png" style="max-height:440px" alt="Bir web uygulamasının su tesisatı olarak çizimi: girdi bir musluktan akıyor, doğrulama, güvenlik, önbellek, bellek sızıntısı, kayıt tutucu ve 'özellikler' borularından geçip buluta çıkıyor."><figcaption>“Bir web uygulaması, görselleştirilmiş.” <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  </div>
+</section>

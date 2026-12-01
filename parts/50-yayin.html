@@ -1,0 +1,171 @@
+<!-- ===================== 5 · YAYINA ALMAK ===================== -->
+<section class="bolum" data-ch="yayin">
+<div class="izgara">
+  <div class="no">5<small>5. durak</small></div>
+  <div>
+    <h1>Yayına almak: uygulamam nereye?</h1>
+    <p>Statik bir siteyi Pages'e yüklemek kolay, çünkü sunucuda kod çalışmaz. Dinamik bir uygulama ise 7/24 çalışan bir sunucu ister. Seçenekleri kolaydan zora sıralayalım.</p>
+    <ul class="cipler"><li>Ev bilgisayarı</li><li>Üç kiralama</li><li>PaaS</li><li>Docker</li><li>Fly.io</li><li>VPS adım adım: SSH, dosya, servis, alan adı, HTTPS, güvenlik</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>kolaydan-zora</b></p>
+  <h2>Kolaydan zora: üç yol</h2>
+  <figure><img src="assets/img/yayina-alma.svg" style="max-height:440px" alt="Karar şeması: sunucuda kod çalışıyor mu? Hayır ise statik barındırma (GitHub Pages, Netlify, Vercel, Cloudflare Pages). Evet ise platform (PaaS: Render, Railway, Fly.io, Cloud Run, Koyeb) ya da sanal sunucu (VPS: Hetzner, DigitalOcean, Vultr). Soldan sağa: kolay ve sınırlıdan zor ve tam kontrole."></figure>
+  <aside class="notes">Supabase'li bir uygulama sol kutuya düşer: sayfa statik, veri Supabase'te. Kendi arka ucunuz varsa orta ya da sağ kutu.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>ev-bilgisayari</b></p>
+  <h2>Kendi bilgisayarım sunucu olamaz mı?</h2>
+  <div class="cols mid">
+    <div class="ideas c2">
+      <div><span class="ic">🏠</span><b>Adres</b>Ev IP'si değişir; çoğu bağlantı ortak bir IP'nin (CGNAT) arkasında, dışarıdan ulaşılamaz.</div>
+      <div><span class="ic">🔌</span><b>Süreklilik</b>7/24 açık kalmak, elektrik kesintisi, güncelleme, yeniden başlatma.</div>
+      <div><span class="ic">🐌</span><b>Hız</b>Ev bağlantılarının yükleme hızı düşük.</div>
+      <div><span class="ic">📜</span><b>Güvenlik ve sözleşme</b>İnternete açmak risk; birçok sağlayıcı ev hattında sunucuyu kısıtlar.</div>
+    </div>
+    <div class="card hl">
+      <h3>🚇 Gösteri için: tünel</h3>
+      <p class="s"><b>Cloudflare Tunnel</b> ya da <b>Tailscale Funnel</b>, bilgisayarınızda çalışan uygulamaya HTTPS'li bir internet adresi verir; modem ayarıyla uğraşmazsınız.</p>
+      <p class="s">Kalıcı ve az enerji harcayan bir ev sunucusu için bir <b>Raspberry Pi</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>uc-ayri-kiralama</b></p>
+  <h2>Paylaşımlı hosting, VPS, PaaS: üç ayrı kiralama</h2>
+  <div class="cols w46 mid">
+    <table style="font-size:.54em">
+      <tr><th></th><th>Paylaşımlı hosting</th><th>VPS</th><th>PaaS</th></tr>
+      <tr><td>Benzetme</td><td>🏫 Yurt odası: eşyalar hazır, kurallar katı</td><td>🏢 Kiralık daire: anahtar da tesisat da sizde</td><td>🏨 Otel: her şey hazır, kaldığın kadar öde</td></tr>
+      <tr><td>Ne verilir?</td><td>cPanel, FTP, PHP, MySQL</td><td>Boş Linux, root</td><td>Kodu çalıştıran platform</td></tr>
+      <tr><td>Ne çalışır?</td><td>Çoğunlukla PHP, WordPress</td><td>Her şey</td><td>Desteklenen diller, Docker</td></tr>
+      <tr><td>Dosya nasıl gider?</td><td>FTP, dosya yöneticisi</td><td>SSH, SFTP, git clone</td><td>git push, Docker imajı</td></tr>
+      <tr><td>Fiyat</td><td>Yılda birkaç yüz TL</td><td>Ayda 4–10 $</td><td>Ücretsiz başlar</td></tr>
+    </table>
+    <figure><img src="assets/img/m34-kiralama.svg" style="max-height:330px" alt="Sorumluluk şeması: altı katman (veri, uygulama kodu, web sunucusu, güvenlik güncellemeleri, işletim sistemi, donanım). Paylaşımlı hosting ve PaaS'ta yalnızca veri ve kod sizin; VPS'te donanım dışındaki beş katman sizin."></figure>
+  </div>
+  <p class="s" style="margin-top:.5em">Türkiye'de “hosting almak” çoğunlukla paylaşımlı hosting demek: WordPress için yeterli, ama sürekli çalışan bir Node.js ya da Python arka ucu için genellikle <b>uygun değil</b>.</p>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>paas</b></p>
+  <h2>Kolay yol: platform hizmetleri (PaaS)</h2>
+  <p class="s">Kodunuzu alıp çalıştırırlar; sunucu kurmak, güvenlik güncellemesi, HTTPS onların işi. İki biçim: <b>depoyu bağla</b> (her push'ta yeniden yayın) ya da <b>Docker imajı ver</b>.</p>
+  <table>
+    <tr><th>Platform</th><th>Nasıl?</th><th>Ücretsiz kullanım</th></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/s-render.svg" alt=""> Render</td><td>Depo ya da Docker</td><td>Ayda 750 saat; 15 dk istek gelmezse uyur, uyanması ~1 dk</td></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/s-railway.svg" alt=""> Railway</td><td>Depo; dili kendisi tanır</td><td>30 gün + 5 $ deneme, sonra ayda 1 $ kredi</td></tr>
+    <tr><td><img class="logo" style="height:20px" src="assets/img/logo/s-flydotio.svg" alt=""> Fly.io</td><td>Docker, <code>fly</code> komutu</td><td>Kartsız bir kez 1 $; kart eklenince ayda 5 $ kullanım <span class="tag acc">1 Aralık 2026</span></td></tr>
+    <tr><td><img class="logo" style="height:20px" src="assets/img/logo/googlecloud.svg" alt=""> Google Cloud Run</td><td>Docker</td><td>Ayda 2 milyon isteğe kadar; <b>kart ister</b></td></tr>
+    <tr><td><img class="logo mono" style="height:20px" src="assets/img/logo/vercel.svg" alt=""> Vercel · <img class="logo" style="height:20px" src="assets/img/logo/netlify.svg" alt=""> Netlify</td><td>Depo</td><td>Ön uç + küçük sunucu fonksiyonları; uzun işler için değil</td></tr>
+  </table>
+  <div class="dikkat" style="margin-top:12px"><b>Ücretsiz katmanlar sık değişir</b>Fly.io'nun cevabı Ekim'de “ücretsiz katman yok”tu, Aralık'ta “var”. Yapay zekâ size eski bilgi verebilir: fiyat sayfasını ve tarihini kendiniz okuyun, <b>harcama sınırı ya da bütçe uyarısı</b> kurun.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>docker</b></p>
+  <h2><img class="logo lg" src="assets/img/logo/docker.svg" alt="" style="height:44px"> Docker imajı: bir kez paketle, her yere götür</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="Dockerfile · Node.js uygulaması"><span class="k">FROM</span> node:22-alpine          <span class="c"># Node 22 kurulu küçük bir Linux</span>
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package*.json ./
+<span class="k">RUN</span> npm ci --omit=dev         <span class="c"># yalnızca gerekli paketler</span>
+<span class="k">COPY</span> . .
+<span class="k">EXPOSE</span> <span class="n">3000</span>
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"server.js"</span>]</div>
+      <div class="term" data-t="önce yerelde deneyin"><span class="p">$</span> docker build -t gorev-uygulamasi .
+<span class="p">$</span> docker run -p 3000:3000 --env-file .env gorev-uygulamasi</div>
+    </div>
+    <div class="stack">
+      <div class="yt" data-id="Gjnup-PuquQ" style="width:72%">Fireship, <b>“Docker in 100 Seconds”</b> (2 dk)</div>
+      <div class="fikir"><b>Dockerfile'ı yapay zekâ yazabilir</b>“Bu uygulama için Dockerfile ve .dockerignore yaz, her satırı açıkla.” Anlamadan yayınlamayın.</div>
+      <div class="dikkat"><b><code>.env</code> imaja kopyalanmasın</b>Sırlar çalışma anında verilir: <code>--env-file</code>, <code>fly secrets</code>, platform paneli.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>fly-io</b></p>
+  <h2><img class="logo" src="assets/img/logo/s-flydotio.svg" alt="" style="height:40px"> Fly.io: Docker imajını dünyaya yaymak</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <figure><img src="assets/img/fly-fiyat-aralik.png" style="max-height:230px" alt="Fly.io belgesi: 'Is there a free tier? Yes. Every new account starts on the Free plan. You get $1 of credit with no credit card, and $5 of usage every month once you add a card... up to 3 Machines.' En ucuz sürekli makine shared-cpu-1x 256 MB, 30 günde 2,19 $."><figcaption>“Ücretsiz katman var mı?” “Evet.” docs.fly.io, 1 Aralık 2026 (Ekim'de cevap “hayır”dı)</figcaption></figure>
+      <ul class="s">
+        <li><b>Kartsız:</b> bir kez 1 $ kredi, 7 gün; öğrenmek için yeter</li>
+        <li><b>Kart eklenince:</b> ayda 5 $ kullanım, en çok 3 makine</li>
+        <li class="fragment"><b>5 $ bir harcama sınırı değil:</b> aşılınca ayın tamamı faturalanır; üst sınır yok. Billing'i izleyin.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="term" data-t="Fly.io'ya yayın"><span class="p">$</span> fly auth login
+<span class="p">$</span> fly launch --no-deploy                <span class="c"># Dockerfile'ı bulur, fly.toml yazar</span>
+<span class="p">$</span> fly secrets set DATABASE_URL="postgres://..."  <span class="c"># sırlar buraya</span>
+<span class="p">$</span> fly deploy --ha=false               <span class="c"># varsayılan iki makine yerine bir</span>
+<span class="p">$</span> fly logs
+<span class="o">→ https://gorev-uygulamasi.fly.dev  (HTTPS dahil)</span></div>
+      <div class="code" data-f="fly.toml (kısaltılmış)"><span class="t">app</span> = <span class="s">"not-hesaplayici"</span>
+<span class="t">primary_region</span> = <span class="s">"fra"</span>                <span class="c"># Frankfurt</span>
+[<span class="k">http_service</span>]
+  <span class="t">internal_port</span> = <span class="n">5000</span>                 <span class="c"># uygulamanın dinlediği kapı</span>
+  <span class="t">force_https</span> = <span class="k">true</span>
+  <span class="t">auto_stop_machines</span> = <span class="s">"stop"</span>         <span class="c"># istek yoksa dur</span>
+  <span class="t">min_machines_running</span> = <span class="n">0</span></div>
+      <p class="xs">İşiniz bitince <code>fly apps destroy</code>; ayrıca açtığınız veritabanı gibi hizmetler kendiliğinden kapanmaz.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>fly / soru</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Fly.io'ya ilk dağıtımınız “başarılı” bitti ama adres açılmıyor. Uygulamanız konteynerin içinde 3000 numaralı kapıyı dinliyor; <code>fly.toml</code>'da <code>internal_port = 5000</code> yazıyor. Sorun nedir?</h2>
+  <div class="quiz" data-a="3">
+    <button>Ücretsiz kredi bitti; kredi dolunca makineler durur</button>
+    <button>Makine <code>auto_stop_machines</code> yüzünden uyudu; açılması uzun sürer</button>
+    <button>Kapılar uyuşmuyor; <code>internal_port</code> 3000 olmalı</button>
+  </div>
+  <div class="exp"><code>internal_port</code>, Dockerfile'daki <code>EXPOSE</code> ve uygulamanın dinlediği kapı <b>aynı olmalıdır</b>. Farklıysa dağıtım başarılı görünür ama site açılmaz: kitaba göre en sık hata. Kredi bitse yeni dağıtım hiç yapılamazdı; uyuyan makine ise birkaç saniyede uyanır.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>ucretsiz-alternatifler</b></p>
+  <h2>Aynı Docker imajı, başka platformlar</h2>
+  <div class="cols w64 mid">
+    <table style="font-size:.56em">
+      <tr><th>Platform</th><th>Ücretsiz ne var?</th><th>Sınırlar</th><th>Kart?</th></tr>
+      <tr><td>Render</td><td>Web servisi; Dockerfile'dan da</td><td>Ayda 750 saat; 15 dk'da uyur; ücretsiz PostgreSQL <b>30 gün sonra biter</b>; disk kalıcı değil</td><td>Hayır</td></tr>
+      <tr><td>Railway</td><td>30 gün deneme + bir kerelik 5 $</td><td>Sonra ayda 1 $ kredi, devretmez</td><td>Yazmıyor</td></tr>
+      <tr><td>Cloud Run</td><td>Kalıcı: 2 M istek, 180 bin vCPU-sn</td><td>İstek yokken sıfıra iner</td><td><b>Evet</b></td></tr>
+      <tr><td>Koyeb</td><td>Bir Free Instance: 512 MB, 0,1 vCPU</td><td>Frankfurt/Washington; 1 saatte uyur; “üretim için değil”</td><td>Yazmıyor</td></tr>
+      <tr><td>Fly.io</td><td>Kartsız 1 $ (7 gün); kartla ayda 5 $</td><td>En çok 3 makine; aşılınca ayın tamamı</td><td>5 $ için evet</td></tr>
+    </table>
+    <div class="card hl">
+      <h3>Öğrenciler için pratik öneri</h3>
+      <ul class="s">
+        <li><b>Ön uç + Supabase</b>: sunucuya hiç gerek yok. Sayfa Pages/Netlify/Vercel'de.</li>
+        <li><b>Kendi arka ucu olan küçük proje</b>: Render ücretsiz; uyumayı kabul edin.</li>
+        <li><b>Kartınız varsa</b>: Cloud Run kotası çoğunlukla yeter; <b>bütçe uyarısı</b> kurun.</li>
+        <li><b>Fly.io</b>: 1 $ ve 7 gün öğrenmeye yeter.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Tablo kitabın Ekim 2026 notu; Fly.io satırı 1 Aralık 2026'da güncellendi.</p>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>kaybolan-kayitlar</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Yapay zekâ “SQLite ile yap ve Render'da yayınla” isteğinizi yerine getirdi. Ertesi gün küçük bir düzeltme için <code>git push</code> yapınca bütün kullanıcı kayıtları kayboluyor. Ne oldu?</h2>
+  <div class="quiz" data-a="3">
+    <button>Uygulama yazarken alınan kopya yarım kaldı; dosya bozuldu</button>
+    <button>Yabancı anahtar denetimi kapalıydı; sahipsiz kayıtlar silindi</button>
+    <button>Dosya geçici diskteydi; yeniden dağıtımda disk sıfırdan kuruldu</button>
+  </div>
+  <div class="exp">PaaS'larda dosya sistemi çoğunlukla geçicidir; kalıcı disk ayrıca (çoğu zaman ücretli) eklenir. Yapay zekâ bu isteği sorgulamadan yerine getirebilir. Yayından önce sorun: <b>veri hangi klasörde, o klasör yeni dağıtımdan sonra yerinde kalıyor mu?</b> Kolay çözüm: veriyi Supabase ya da Neon gibi yönetilen bir veritabanında tutmak.</div>
+</section>

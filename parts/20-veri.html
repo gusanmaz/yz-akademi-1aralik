@@ -1,0 +1,110 @@
+<!-- ===================== 2 · VERİ ===================== -->
+<section class="bolum" data-ch="veri">
+<div class="izgara">
+  <div class="no">2<small>2. durak</small></div>
+  <div>
+    <h1>Veri: tablolar ve SQL</h1>
+    <p>Dinamik uygulamanın kalbi veritabanıdır. SQL yazmayı ezberlemeniz gerekmez; ama tablo, anahtar ve sorgu kavramlarını bilmek yapay zekâya daha iyi istek yazdırır ve çıkan şemayı denetletir.</p>
+    <ul class="cipler"><li>Tablolar ve anahtarlar</li><li>CRUD</li><li>SQLite mı, PostgreSQL mi?</li><li>Ajanın şema hataları</li><li>SQL enjeksiyonu</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>tablolar-ve-anahtarlar</b></p>
+  <h2>İlişkisel veritabanı: Excel sayfası gibi tablolar</h2>
+  <figure><img src="assets/img/m34-tablolar.svg" style="max-height:330px" alt="siparisler tablosunun kullanici_id sütunu (yabancı anahtar) kullanicilar tablosunun id sütununu (birincil anahtar) gösteriyor: iki sipariş Ayşe'ye, biri Mehmet'e."></figure>
+  <div class="cols c3" style="margin-top:12px">
+    <div class="card"><h3>Satır, sütun</h3><p class="s">Her satır bir kayıt, her sütun bir özellik.</p></div>
+    <div class="card"><h3>Birincil anahtar</h3><p class="s"><code>id</code>: her satırı benzersiz tanımlar <span class="en">primary key</span></p></div>
+    <div class="card"><h3>Yabancı anahtar</h3><p class="s"><code>kullanici_id</code>: başka tablodaki bir <code>id</code>'yi gösterir, ilişki kurar <span class="en">foreign key</span></p></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sql-ve-crud</b></p>
+  <h2>Veritabanıyla SQL konuşulur: dört temel iş (CRUD)</h2>
+  <div class="cols w64 mid">
+    <div class="code kucuk" data-f="crud.sql"><span class="c">-- Create: ekle</span>
+<span class="k">INSERT INTO</span> kullanicilar (ad, email) <span class="k">VALUES</span> (<span class="s">'Ali Can'</span>, <span class="s">'ali@ornek.com'</span>);
+
+<span class="c">-- Read: oku</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> kullanicilar;
+
+<span class="c">-- Update: güncelle</span>
+<span class="k">UPDATE</span> kullanicilar <span class="k">SET</span> email = <span class="s">'yeni@ornek.com'</span> <span class="k">WHERE</span> id = <span class="n">1</span>;
+
+<span class="c">-- Delete: sil</span>
+<span class="k">DELETE FROM</span> kullanicilar <span class="k">WHERE</span> id = <span class="n">2</span>;</div>
+    <div class="stack">
+      <div class="card"><h3>SQL bilmek isteği iyileştirir</h3><p class="s"><span class="tag bad">Zayıf</span> “Verileri kaydet.”</p><p class="s"><span class="tag good">İyi</span> “PostgreSQL'de <code>kullanicilar</code> ve <code>siparisler</code> tablolarını oluştur, aralarında yabancı anahtar kur, e-posta sütunu benzersiz olsun.”</p></div>
+      <div class="yt" data-id="zsjvFFKOm3c" style="width:80%">Fireship, <b>“SQL Explained in 100 Seconds”</b> (2,5 dk)</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sqlite-mi-postgresql-mi</b></p>
+  <h2>SQLite mı, PostgreSQL mi?</h2>
+  <div class="cols w64 mid">
+    <figure><img src="assets/img/sqlite-istemci-gomulu.svg" style="max-height:400px" alt="Solda PostgreSQL ve MySQL: uygulama ağ üzerinden 5432 kapısından, kullanıcı adı ve şifreyle ayrı bir veritabanı sunucusuna bağlanır. Sağda SQLite: kütüphane uygulamanın içindedir, doğrudan notlar.db dosyasına yazar."></figure>
+    <div class="stack">
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/sqlite.svg" alt=""> SQLite</h3><p class="s">Sunucusu yok, tüm veritabanı <b>tek bir dosya</b>. Telefonunuzda, tarayıcınızda, bugün yüzlerce kez kullandınız. Prototip, okul projesi, tek sunuculu küçük site.</p></div>
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/postgresql.svg" alt=""> PostgreSQL</h3><p class="s">Ayrı bir veritabanı sunucusu. <b>Aynı anda çok kişi yazıyorsa</b>, birden çok sunucu aynı veriye erişiyorsa, kullanıcı rolleri gerekiyorsa. Supabase'in altında da bu var.</p></div>
+      <p class="xs">Belirleyen soru: verinin <b>kaç yerden, kaç kişi tarafından aynı anda</b> yazıldığı.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>ajanin-sema-hatalari</b></p>
+  <h2>Yapay zekânın şema tasarlarken sık yaptığı dört hata</h2>
+  <div class="ideas c2">
+    <div class="flip y-bad"><span class="ic">🧾</span><b>Virgüllü liste sütunu: <code>etkinlikler = '3,7'</code></b>“3 numaralı etkinlik” araması ne getirir?<span class="cevap">13 ve 23'ü de getirir. Doğrusu: ara tablo (katılımlar).</span></div>
+    <div class="flip y-bad"><span class="ic">📅</span><b>Tarih metin olarak: <code>'5.12.2026'</code></b>“2027'den sonraki etkinlikler” sorgusu?<span class="cevap">Harf harf sıralanır, yanlış sonuç. Doğrusu: ISO biçimi '2026-12-05'.</span></div>
+    <div class="flip y-bad"><span class="ic">🔗</span><b>Denetlenmeyen ilişki</b>SQLite'ta <code>REFERENCES</code> var ama <code>PRAGMA foreign_keys</code> yok<span class="cevap">Silinen etkinliğin katılımları ortada kalır; olmayan etkinliğe kayıt eklenir.</span></div>
+    <div class="flip y-bad"><span class="ic">📦</span><b>İlişkiyi belgeye gömmek</b>Katılımcı adları her etkinliğin JSON'unda kopya<span class="cevap">Üye adını değiştirince eski ad öteki belgelerde kalır.</span></div>
+  </div>
+  <div class="fikir" style="margin-top:14px"><b>Açıklamaya değil, sonuca bakın</b>Ajanın verdiği şemayı boş bir veritabanında çalıştırın, örnek veri ekleyin, asıl sorgularınızı deneyin. Kitaptaki deneyde küçük bir yerel model kusursuz görünen bir şemada katılım tablosunu unuttu, şifreleri düz metin yazdı. (34.2)</div>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>canli / sql-enjeksiyonu</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Soyadına göre arama: iki kod, aynı veritabanı</h2>
+  <div class="demo" id="sqli">
+    <div class="lab">
+      <b>Arama kutusu:</b>
+      <input type="text" value="Yılmaz" style="flex:1;min-width:200px" aria-label="Aranan soyadı">
+      <button class="btn" data-v="Yılmaz">Yılmaz</button>
+      <button class="btn" data-v="O'Brien">O'Brien</button>
+      <button class="btn" data-v="x' OR '1'='1">x' OR '1'='1</button>
+      <button class="btn" data-v="' OR 1=1 --">' OR 1=1 --</button>
+    </div>
+    <div class="cols" style="gap:14px">
+      <div class="kolon bad"><h4>❌ Metni sorguya yapıştıran kod</h4><div class="q u"></div><div class="sonuc u"></div><div class="r u"></div></div>
+      <div class="kolon good"><h4>✅ Parametreli sorgu (<code>?</code>)</h4><div class="q g"></div><div class="sonuc g"></div><div class="r g"></div></div>
+    </div>
+  </div>
+  <aside class="notes">Sıra: 1) Yılmaz: iki kod aynı sonucu verir. 2) O'Brien: güvensiz kod masum kullanıcıyı kapıda bırakır (SQL hatası), güvenli kod bulur. 3) x' OR '1'='1: güvensiz kod bütün tabloyu döker. 4) ' OR 1=1 --: yorum işaretiyle geri kalanı susturur. Ders: çözüm girdiyi süzmek değil, sorgu ile değeri ayırmak. Yapay zekâdan kod isterken "parametreli sorgu kullan" demek yeter; denetlerken de kodda metin birleştirmeyle kurulmuş SQL arayın.</aside>
+</section>
+
+<section>
+  <p class="kicker">veri / <b>sema-istemek</b></p>
+  <span class="qmark pri">Bu prompt'u deneyin</span>
+  <h2>Yapay zekâya şema yaptırırken</h2>
+  <div class="cols w64 mid">
+    <div class="prompt" data-l="Şema isteği">Öğrenci kulüpleri için bir etkinlik uygulaması yapıyorum: kulüpler, üyeler, etkinlikler ve katılım kayıtları var. Bir üye birden çok etkinliğe katılabilir.
+Bu uygulama için bir PostgreSQL şeması tasarla:
+1) Tabloları, sütun türlerini, birincil ve yabancı anahtarları yaz.
+2) Çoka çok ilişki için ara tabloyu neden kurduğunu açıkla.
+3) Tarihleri timestamptz olarak sakla; e-posta benzersiz olsun.
+4) Uygulamanın en sık soracağı sorgular şunlar: bir etkinliğin katılımcı sayısı, bir üyenin etkinlikleri. Bunları hızlandıracak dizinleri ekle.
+5) Şifre sütunu koyma; giriş hazır bir hizmetle yapılacak.
+6) Hepsini tek bir sema.sql dosyası olarak ver ve örnek veri ekle.</div>
+    <div class="stack">
+      <div class="card"><h3>Neden işe yarar?</h3><ul class="s"><li><b>Asıl sorguları</b> söylüyor: dizin ve tablo seçimi bunlara göre yapılır</li><li><b>Türleri</b> sabitliyor: metin tarih hatası olmaz</li><li><b>Neyi yapmayacağını</b> söylüyor</li></ul></div>
+      <p class="xs">Sonra: <code>sema.sql</code>'i boş bir veritabanında çalıştırın, ilk hatada durun, örnek sorguları deneyin.</p>
+    </div>
+  </div>
+</section>

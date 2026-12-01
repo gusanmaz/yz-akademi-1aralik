@@ -1,0 +1,74 @@
+<!-- ===================== KAPANIŞ ===================== -->
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>hafta-sonu-projesi</b></p>
+  <span class="qmark pri">Deneyin</span>
+  <h2>Bir hafta sonu projesi: güvenli not uygulaması</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>Supabase</b>Ücretsiz proje; <code>notlar</code> tablosu, RLS açık</div>
+    <div><span class="n">2</span><b>Yaptırın</b><span class="xs">“Supabase Auth ile e-posta girişi olan, her kullanıcının yalnızca kendi notlarını görüp ekleyip silebildiği tek sayfalık not uygulaması. React ve Vite. RLS kurallarını SQL olarak ayrıca ver.”</span></div>
+    <div><span class="n">3</span><b>Yayınlayın</b>Netlify ya da Vercel (sayfa statik, veri Supabase'te)</div>
+    <div><span class="n">4</span><b>Saldırın</b>İki hesap. DevTools › Network'te Supabase isteğini bulun, curl ile tekrarlayın. Ne dönüyor?</div>
+    <div><span class="n">5</span><b>Karşılaştırın</b>RLS'i kısa süre kapatıp 4'ü tekrarlayın, sonra <b>hemen</b> açın</div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <div class="card"><h3>➕ Bir adım daha</h3><p class="s">Aynı uygulamaya küçük bir Docker arka ucu ekleyip Render'ın ücretsiz planına çıkarın. Uyuma süresini kendiniz ölçün.</p></div>
+    <div class="card"><h3>🔎 Araştırın</h3><p class="s">Render, Railway, Fly.io'da 1 GB PostgreSQL'li bir Node uygulaması bugün ayda kaça? Fiyat sayfasını ve tarihini not edin.</p></div>
+  </div>
+</section>
+
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>ozet</b></p>
+  <h2>Akılda kalacaklar</h2>
+  <div class="ideas">
+    <div><span class="ic">🔄</span><b>Dinamik = sunucuda kod</b>Veri kaydı, gizli anahtar, ağır iş, dosya işleme: tarayıcının yapamadığını sunucu yapar. Güvenlik denetimi de orada.</div>
+    <div><span class="ic">🗄</span><b>Tablolar ve SQL</b>Şemayı asıl sorgularla isteyin, boş veritabanında deneyin. Girdi hep <code>?</code> ile.</div>
+    <div><span class="ic">⚡</span><b>Supabase + RLS</b>Publishable tarayıcıda, secret sunucuda. Her tabloda RLS; iki hesapla deneyin.</div>
+    <div><span class="ic">🧭</span><b>Üç soru</b>Kendi programım mı? Veri kaydı mı? Zamanlanmış veri mi? En basit yeterli yol.</div>
+    <div><span class="ic">🚀</span><b>Yayın</b>PaaS kolay; VPS dokuz adım: SSH anahtarı, güvenlik duvarı, git/SFTP, systemd, DNS, nginx + certbot, yedek.</div>
+    <div><span class="ic">📈</span><b>Canlıda</b>Ortamları ayır, yedeği dene, izle. Önce ölç; mimariyi gereksinim belirlesin.</div>
+  </div>
+  <div class="card hl" style="margin-top:16px"><p class="s" style="margin:0"><b>Tek cümleyle:</b> yapay zekâ kodu bir saniyede yazar; <b>ne isteyeceğini bilmek, sonucu denetlemek ve sorumluluğu almak</b> sizde kalır.</p></div>
+</section>
+
+<section data-ch="son">
+  <p class="kicker">dinamik-web / <b>kaynaklar</b></p>
+  <h2>Kitapta okuyun</h2>
+  <div class="cols">
+    <ul class="s">
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-1-veritabani-ve-sqlite/">34.1 Veritabanı ve SQLite</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-2-veriyi-nasil-saklamali/">34.2 Veriyi nasıl saklamalı?</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-3-arka-uc/">34.3 Arka uç</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-4-kullanici-girisi-ve-guvenlik/">34.4 Kullanıcı girişi ve güvenlik</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-5-yayina-almak-uygulamami-nereye-koyarim/">34.5 Yayına almak: uygulamamı nereye koyarım?</a></li>
+    </ul>
+    <ul class="s">
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-6-supabasei-her-gun-kullanmak/">34.6 Supabase'i her gün kullanmak</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-7-tarayicida-saklamak-ve-onbellek/">34.7 Tarayıcıda saklamak ve önbellek</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-8-dinamik-sayfanin-kolay-yollari/">34.8 Dinamik sayfanın kolay yolları</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-9-kendi-sunucunuz-ve-alan-adiniz/">34.9 Kendi sunucunuz ve alan adınız</a></li>
+      <li><a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/34-10-buyuyunce-ne-olur/">34.10 Büyüyünce ne olur?</a></li>
+    </ul>
+  </div>
+  <p class="s" style="margin-top:.6em">Her bölümün sonunda “Kendinizi sınayın” ve “Öğrenmek için sorun” kutuları var. Fiyat ve ücretsiz katman bilgileri tarihlidir: kullanmadan önce resmî sayfaya bakın.</p>
+</section>
+
+<section class="t" data-ch="son">
+<div class="izgara">
+  <div>
+    <p class="ust">Anadolu Üniversitesi · Yapay Zekâ Akademisi 2026</p>
+    <p class="kisim">TEŞEKKÜRLER</p>
+    <h1>Sorular?</h1>
+    <p class="alt">Dinamik web sayfaları: veriden yayına</p>
+    <div class="yazar"><img src="assets/img/logo/github.svg" alt=""><b>Güvenç Usanmaz</b> · <a href="https://github.com/gusanmaz">github.com/gusanmaz</a></div>
+    <p class="src">Kitap: <a href="https://gusanmaz.github.io/yz-destekli-kodlama/tr/">gusanmaz.github.io/yz-destekli-kodlama</a> · Şemalar ve ekran görüntüleri kitaptan; karikatürler MonkeyUser.</p>
+  </div>
+  <ol class="duraklar">
+    <li><span class="ik">🔄</span><div><b>Statikten dinamiğe</b><span>sunucuda kod</span></div></li>
+    <li><span class="ik">🗄</span><div><b>Veri</b><span>tablolar, SQL, ?</span></div></li>
+    <li><span class="ik">⚡</span><div><b>Supabase</b><span>iki anahtar, RLS</span></div></li>
+    <li><span class="ik">🧭</span><div><b>Kolay yollar</b><span>üç soru</span></div></li>
+    <li><span class="ik">🚀</span><div><b>Yayın</b><span>PaaS, Fly.io, VPS</span></div></li>
+    <li><span class="ik">📈</span><div><b>Canlıda</b><span>yedek, önce ölç</span></div></li>
+  </ol>
+</div>
+</section>

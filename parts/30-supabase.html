@@ -1,0 +1,274 @@
+<!-- ===================== 3 · ARKA UÇ VE SUPABASE ===================== -->
+<section class="bolum" data-ch="supabase">
+<div class="izgara">
+  <div class="no">3<small>3. durak</small></div>
+  <div>
+    <h1>Arka uç, Supabase ve güvenlik</h1>
+    <p>Arka ucu kendiniz yazabilir, bir çatı kullanabilir ya da hazır bir hizmete bırakabilirsiniz. Hazır hizmette sunucu yazmazsınız ama güvenlik kurallarını yine siz yazarsınız.</p>
+    <ul class="cipler"><li>Üç yol</li><li>Supabase'te ilk proje</li><li>İki anahtar</li><li>RLS</li><li>Giriş ve şifre</li><li>Storage, Realtime</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>arka-ucu-kim-yazar</b></p>
+  <h2>Arka ucu kim yazar? Üç yol</h2>
+  <table>
+    <tr><th>Yol</th><th>Örnekler</th><th>Avantajı</th><th>Bedeli</th></tr>
+    <tr><td>🛠 Kendi arka ucunu yazmak</td><td><img class="logo" style="height:20px" src="assets/img/logo/nodejs.svg" alt=""> Node.js + <img class="logo mono" style="height:20px" src="assets/img/logo/express.svg" alt=""> Express · Python + <img class="logo" style="height:20px" src="assets/img/logo/fastapi.svg" alt=""> FastAPI / <img class="logo mono" style="height:20px" src="assets/img/logo/flask.svg" alt=""> Flask / <img class="logo" style="height:20px" src="assets/img/logo/django.svg" alt=""> Django · <img class="logo" style="height:20px" src="assets/img/logo/php.svg" alt=""> Laravel</td><td>Tam kontrol; her türlü iş mantığı</td><td>Giriş, güvenlik, veritabanı, sunucu sizin işiniz</td></tr>
+    <tr><td>🧩 Tam yığın çatı <span class="en">full-stack</span></td><td><img class="logo mono" style="height:20px" src="assets/img/logo/nextjs.svg" alt=""> Next.js · <img class="logo" style="height:20px" src="assets/img/logo/svelte.svg" alt=""> SvelteKit · Nuxt</td><td>Ön ve arka uç aynı projede</td><td>Çatının kurallarını öğrenmek gerekir</td></tr>
+    <tr><td>☁️ Hazır arka uç <span class="en">BaaS</span></td><td><img class="logo" style="height:20px" src="assets/img/logo/supabase.svg" alt=""> Supabase · <img class="logo" style="height:20px" src="assets/img/logo/firebase.svg" alt=""> Firebase · <img class="logo" style="height:20px" src="assets/img/logo/s-pocketbase.svg" alt=""> PocketBase · <img class="logo" style="height:20px" src="assets/img/logo/appwrite.svg" alt=""> Appwrite</td><td>Veritabanı, giriş, dosya, canlı güncelleme hazır</td><td><b>Güvenlik kurallarını doğru yazmak şart</b>; hizmete bağımlılık</td></tr>
+  </table>
+  <p class="s" style="margin-top:.7em">Yeni başlayan için en kısa yol çoğunlukla üçüncüsü. Lovable ve Bolt da arka uç gerektiğinde kendiliğinden <b>Supabase</b> bağlar.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>nedir</b></p>
+  <h2><img class="logo lg" src="assets/img/logo/supabase.svg" alt="" style="height:44px"> Supabase: hazır bir arka uç</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="ideas c2">
+        <div><span class="ic">🐘</span><b>PostgreSQL</b>Her proje gerçek bir veritabanı; her tabloya kendiliğinden bir API</div>
+        <div><span class="ic">🔑</span><b>Auth</b>E-posta, Google/GitHub, sihirli bağlantı</div>
+        <div><span class="ic">📁</span><b>Storage</b>Profil fotoğrafı, afiş, PDF</div>
+        <div><span class="ic">⚡</span><b>Realtime</b>Biri ekleyince herkesin ekranı güncellenir</div>
+      </div>
+      <p class="s"><b>Ücretsiz plan</b> (kitabın notu, Ekim 2026): 2 proje, 500 MB veritabanı, aylık 50.000 aktif kullanıcı. Bir hafta kullanılmayan proje <b>duraklatılır</b>. Kart istemedi.</p>
+    </div>
+    <div class="stack">
+      <figure><img src="assets/img/supabase-ana.jpg" style="max-height:180px" alt="Supabase ana sayfası: Build in a weekend, Scale to millions. Her proje bir Postgres veritabanı; giriş, API, sunucu işlevleri, gerçek zamanlı veri ve dosya depolama."></figure>
+      <div class="yt" data-id="zBZgdTb-dns" style="width:80%">Fireship, <b>“Supabase in 100 Seconds”</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>mimari</b></p>
+  <h2>Tarayıcı veritabanıyla doğrudan konuşur</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <figure><img src="assets/img/m34-4-yol.svg" style="max-height:260px" alt="Tarayıcı (kod herkese açık) publishable anahtar ve oturum jetonuyla Supabase API'ye gider; RLS kuralları yalnız izin verilen satırları geçirir. Sunucu ya da Edge Function (kod yalnız sizde) secret anahtarla gider; RLS atlanır."></figure>
+      <div class="code" data-f="notlar.js"><span class="k">const</span> supabase = <span class="f">createClient</span>(
+  <span class="s">"https://projeniz.supabase.co"</span>, <span class="s">"sb_publishable_…"</span>);
+
+<span class="k">const</span> { data, error } = <span class="k">await</span> supabase
+  .<span class="f">from</span>(<span class="s">"notlar"</span>).<span class="f">select</span>(<span class="s">"*"</span>);
+
+<span class="k">await</span> supabase.<span class="f">from</span>(<span class="s">"notlar"</span>).<span class="f">insert</span>({ metin: <span class="s">"Ödev"</span> });</div>
+    </div>
+    <div class="stack">
+      <p class="big">Anahtar sayfanın kodunda, herkes görebilir. Başkası aynı anahtarla <mark>bütün notları</mark> okuyamaz mı?</p>
+      <p class="fragment">Okuyabilir, <b>siz engellemezseniz.</b> Engelleyen şey: <b>satır düzeyi güvenlik</b> <span class="en">Row Level Security, RLS</span>. Her istekte veritabanı “bu satırı bu kişi görebilir mi?” diye sorar.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>adim-adim</b></p>
+  <h2>Supabase'te ilk proje: yedi adım</h2>
+  <div class="flow" style="font-size:.92em">
+    <div><span class="n">1</span><b>Hesap ve organizasyon</b>GitHub ya da e-postayla</div>
+    <div><span class="n">2</span><b>Proje</b>Ad, güçlü şifre, bölge: <b>Frankfurt</b> (sonradan değişmez)</div>
+    <div><span class="n">3</span><b>Tablo</b><code>notlar</code>; RLS kutusu işaretli kalsın</div>
+    <div><span class="n">4</span><b>Kurallar</b>Herkes yalnızca kendi notunu görür ve ekler</div>
+    <div><span class="n">5</span><b>Giriş ayarları</b>E-posta, anonim ya da Google/GitHub</div>
+    <div><span class="n">6</span><b>API anahtarları</b>Publishable tarayıcıda, secret sunucuda</div>
+    <div><span class="n">7</span><b>Bağlan</b>Tek sayfalık deneme</div>
+  </div>
+  <div class="cols w46 mid" style="margin-top:16px">
+    <div class="stack">
+      <p class="s">Kitap için bütün adımlar ücretsiz planda uygulandı; <b>hiçbir adımda kredi kartı istenmedi</b>.</p>
+      <div class="dikkat"><b>Paylaşmayın</b>Proje adresinizi ve anahtarlarınızı ekran görüntüsüyle bile paylaşmayın.</div>
+    </div>
+    <figure><video src="assets/video/supabase-tablo-rls.mp4" style="max-height:250px" controls muted loop playsinline preload="metadata"></video><figcaption>Tablo oluşturmak: ad, RLS kutusu, iki sütun, <code>auth.uid()</code> varsayılanı, Save. Kayıt: kitap için.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>tablo-ve-kural</b></p>
+  <h2>Tablo ve iki kural: SQL karşılığı</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="notlar-tablo.sql"><span class="k">create table</span> public.notlar (
+  id         <span class="t">bigint</span> <span class="k">generated by default as identity primary key</span>,
+  created_at <span class="t">timestamptz</span> <span class="k">not null default</span> <span class="f">now</span>(),
+  metin      <span class="t">text</span>,
+  user_id    <span class="t">uuid</span> <span class="k">default</span> auth.<span class="f">uid</span>()   <span class="c">-- ön uç göndermez</span>
+);
+<span class="k">alter table</span> public.notlar <span class="k">enable row level security</span>;</div>
+      <div class="code" data-f="notlar-rls.sql"><span class="k">create policy</span> <span class="s">"Kendi notlarını görür"</span>
+  <span class="k">on</span> public.notlar <span class="k">for select to</span> authenticated
+  <span class="k">using</span> ( (<span class="k">select</span> auth.<span class="f">uid</span>()) = user_id );
+
+<span class="k">create policy</span> <span class="s">"Kendi adına not ekler"</span>
+  <span class="k">on</span> public.notlar <span class="k">for insert to</span> authenticated
+  <span class="k">with check</span> ( (<span class="k">select</span> auth.<span class="f">uid</span>()) = user_id );</div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><code>using</code></h3><p class="s">Var olan satırlardan hangileri görünür (okuma, güncelleme, silme).</p></div>
+      <div class="card"><h3><code>with check</code></h3><p class="s">Yazılmak istenen yeni satır kurala uyuyor mu (ekleme, güncelleme).</p></div>
+      <div class="fikir"><b>Kural yazılmayan işlem kapalıdır</b>Güncelleme ve silme için de kural gerekir. RLS açık ama hiç kural yoksa tablo her isteğe boş döner: güvenli ama işe yaramaz.</div>
+      <p class="xs">Panelde de yapılır: Database › Policies › Create policy, şablon “own data”.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>canli / rls</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Kapıyı kim tutuyor? Satır düzeyi güvenlik</h2>
+  <div class="demo" id="rls">
+    <div class="cols w46" style="gap:16px">
+      <div>
+        <div class="lab"><b>RLS:</b> <button class="btn" data-rls="true">açık</button><button class="btn" data-rls="false">kapalı</button></div>
+        <div class="lab"><b>Kural:</b> <button class="btn" data-kural="true">yazılı</button><button class="btn" data-kural="false">hiç yok</button></div>
+        <div class="lab" style="align-items:flex-start"><b>İsteği gönderen:</b>
+          <button class="btn" data-kim="ayse">👩 Ayşe</button><button class="btn" data-kim="mehmet">👨 Mehmet</button><button class="btn" data-kim="meraklı">🕵️ Meraklı biri</button><button class="btn" data-kim="sunucu">🖥 Sunucu (secret)</button>
+        </div>
+        <div class="q istek"></div>
+        <div class="neden xs"></div>
+      </div>
+      <div class="kolon">
+        <h4>Dönen cevap</h4>
+        <div class="sonuc"></div>
+        <div class="r"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Önce RLS kapalı + meraklı biri: 4 satır. Sonra RLS açık: meraklı 0 satır, Ayşe 2, Mehmet 2. Kural yok: herkes boş dizi (güvenli ama işe yaramaz). Secret anahtar: RLS'i atlar, bu yüzden asla tarayıcıya girmez.</aside>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>iki-anahtar</b></p>
+  <h2>İki anahtar, iki dünya</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <table>
+        <tr><th>Anahtar</th><th>Nerede?</th><th>Ne yapabilir?</th></tr>
+        <tr><td><code>sb_publishable_…</code></td><td>Tarayıcı, mobil uygulama; herkes görebilir</td><td>RLS'in izin verdiği kadar</td></tr>
+        <tr><td><code>sb_secret_…</code></td><td><b>Yalnızca sunucuda</b>, ortam değişkeninde</td><td><b>RLS'i atlar</b>, her şeyi okur ve yazar</td></tr>
+      </table>
+      <p class="s">Eski projelerde aynı ikili: <code>anon</code> ve <code>service_role</code>.</p>
+      <div class="fikir"><b>Publishable anahtarın açık olması tasarım gereği</b>Güvenliği anahtar değil, RLS kuralları sağlar.</div>
+      <div class="dikkat"><b>Secret anahtar asla…</b>ön uca, depoya ya da yapay zekâ sohbetine girmez. Sızarsa hemen yenisini üretip eskisini silin.</div>
+    </div>
+    <figure><img src="assets/img/supabase-08-api-anahtarlari.png" style="max-height:360px" alt="Settings › API Keys: publishable anahtar 'RLS açıksa tarayıcıda güvenli', secret anahtar 'yalnızca sunucuda'; değerler bulanık."></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>iki-tur-hayir</b></p>
+  <h2>RLS iki türlü “hayır” der</h2>
+  <div class="cols w64 mid">
+    <table>
+      <tr><th>Kim, ne yaptı?</th><th>Sonuç</th></tr>
+      <tr><td>Ziyaretçi, herkese açık etkinlikleri okudu</td><td><span class="tag good">hepsi</span> hata yok</td></tr>
+      <tr><td>Ziyaretçi, katılım listesini okudu</td><td><span class="tag pri">boş liste</span> hata yok</td></tr>
+      <tr><td>Ziyaretçi, etkinlik eklemeye çalıştı</td><td><span class="tag bad">401</span> açık hata</td></tr>
+      <tr><td>Mehmet, Ayşe adına katılım ekledi</td><td><span class="tag bad">403</span> açık hata</td></tr>
+      <tr><td>Mehmet, Ayşe'nin etkinliğini sildi</td><td><span class="tag acc">0 satır</span> <b>hata yok!</b></td></tr>
+    </table>
+    <div class="stack">
+      <div class="card hl"><h3>Ekleme engellenirse: hata</h3><p class="s">Okuma, güncelleme, silme engellenirse: <b>sessizce 0 satır</b>. Yalnız <code>error</code>'a bakan kod “silindi” sanır.</p></div>
+      <div class="card"><h3>İkinci sessiz sınır</h3><p class="s">Tek cevapta en çok <b>1.000 satır</b> döner. Sayfalamasız liste 1.000'de sessizce durur: <code>.order()</code> ve <code>.range(0, 9)</code> kullanın.</p></div>
+      <p class="xs">Kitabın yerel Supabase deneyi (34.6).</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>gercek-olaylar</b></p>
+  <h2>Bu bir teori değil</h2>
+  <div class="cols c3 mid">
+    <div class="c card"><div class="stat bad">~1,5 milyon</div><p>API belirteci açıkta kaldı: yapay zekâ ajanları için kurulmuş <b>Moltbook</b> sitesi, Şubat 2026</p></div>
+    <div class="c card"><div class="stat bad">170</div><p><b>Lovable</b> ile yapılmış uygulamada kullanıcı bilgileri açıkta kaldı, Mayıs 2025</p></div>
+    <div class="card hl"><h3>Ortak nokta</h3><p class="s">RLS kapalı ya da yanlış bir tablo, adresi ve herkese açık anahtarı bilen herkese açıktır.</p><p class="s"><b>En iyi test:</b> ikinci bir hesapla girip birinci hesabın verisine ulaşmaya çalışmak.</p></div>
+  </div>
+  <p class="src">Ayrıntılar kitabın 42. bölümünde.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>soru</b></p>
+  <span class="qmark">Teşhis edin</span>
+  <h2>Not uygulamanızda RLS açık ve kurallar yazılı. Panelde Table Editor'ü açınca <b>bütün kullanıcıların</b> notlarını görüyorsunuz. Ne düşünmelisiniz?</h2>
+  <div class="quiz" data-a="2">
+    <button>Kurallar çalışmıyor; RLS'i kapatıp yeniden açmalıyım</button>
+    <button>Panel yönetici rolüyle bakar ve RLS'i atlar; kuralı ön uçtan, gerçek bir kullanıcıyla denemeliyim</button>
+    <button>Publishable anahtar sızdı; hemen yenilemeliyim</button>
+  </div>
+  <div class="exp">Supabase paneli <code>postgres</code> rolüyle bağlanır ve RLS'e takılmaz. Kurallar ancak <b>tarayıcıdan, giriş yapmış iki ayrı kullanıcıyla</b> sınanır. Publishable anahtarın görünmesi tasarım gereğidir.</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>kimlik-ve-yetki</b></p>
+  <h2>Giriş: kimlik doğrulama ve yetkilendirme</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <div class="card"><h3>🛂 Kimlik doğrulama <span class="en">authentication</span></h3><p class="s"><b>Sen kimsin?</b> Havalimanında pasaport kontrolü.</p></div>
+      <div class="card"><h3>💺 Yetkilendirme <span class="en">authorization</span></h3><p class="s"><b>Neyi yapmaya iznin var?</b> Uçakta hangi koltuğa oturabileceğin.</p></div>
+      <div class="ideas c2">
+        <div><b>E-posta + şifre</b>Sıfırlama, doğrulama, deneme sınırı da gerekir</div>
+        <div><b>“Google ile giriş”</b>OAuth; siz şifre saklamazsınız</div>
+        <div><b>Sihirli bağlantı / kod</b>E-postaya ya da telefona</div>
+        <div><b>Geçiş anahtarı</b>Passkey: parmak izi, yüz; şifresiz</div>
+      </div>
+    </div>
+    <figure><img src="assets/img/m34-giris.svg" style="max-height:430px" alt="Sıra şeması: tarayıcı HTTPS ile e-posta ve şifre gönderir; sunucu veritabanından şifre özetini ister ve karşılaştırır; tarayıcıya oturum çerezi ya da JWT verir. Sonraki her istekte sunucu kaydın bu kullanıcıya ait olup olmadığını kontrol eder: 200 ya da 403."></figure>
+  </div>
+  <p class="s" style="margin-top:.4em">Öneri: girişi sıfırdan yazmayın; <b>Supabase Auth, Firebase Authentication, Clerk, Auth0</b> kullanın.</p>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>sifre-ve-jeton</b></p>
+  <h2>Şifre ve oturum: yapay zekânın kodunda bakılacak üç yer</h2>
+  <div class="cols c3">
+    <div class="card bad"><h3>🔒 Şifre düz metin mi?</h3><p class="s">Şifre değil, <b>özeti</b> <span class="en">hash</span> saklanır: <b>Argon2id</b> (ya da bcrypt). MD5, SHA-1, tek başına SHA-256 <b>olmaz</b>.</p><p class="xs">Kitabın ölçümü: 1 milyon olası şifre MD5'te 0,3 saniyede, Argon2id'de ~6 saatte denenir.</p></div>
+    <div class="card bad"><h3>🎫 Jeton localStorage'da mı?</h3><p class="s">Sayfadaki tek bir XSS açığı jetonu saldırgana gönderir. Oturum <b>HttpOnly, Secure</b> çerezde durur.</p><p class="xs">Kitapta “sayfa yenilenince oturum kapanmasın” isteğine model localStorage önerdi.</p></div>
+    <div class="card bad"><h3>🧨 Kullanıcı metni <code>innerHTML</code> ile mi basılıyor?</h3><p class="s">Yoruma yazılan <code>&lt;script&gt;</code> başkalarının tarayıcısında çalışır. Doğrusu <code>textContent</code>.</p><p class="xs">HttpOnly jetonu korur; ama XSS varken sayfa yine kullanıcı adına istek atabilir.</p></div>
+  </div>
+  <div class="fikir" style="margin-top:14px"><b>En güvenli şifre, hiç saklamadığınız şifredir</b>Hazır giriş hizmeti, “Google ile giriş” ya da geçiş anahtarı kullanırsanız şifre sizin veritabanınıza hiç girmez.</div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>diger-parcalar</b></p>
+  <h2>Supabase'in öteki parçaları</h2>
+  <div class="cols mid">
+    <div class="ideas c2">
+      <div><span class="ic">📁</span><b>Storage</b>Dosyalar da kurallarla korunur: Ayşe kendi klasörüne yükler, Mehmet'inkine yükleyemez; boyut ve dosya türü sınırı konur.</div>
+      <div><span class="ic">⚡</span><b>Realtime</b>Biri etkinlik ekleyince açık sayfalar güncellenir. Olayları her abonenin RLS'i süzer: <b>RLS'siz tabloyu eklemeyin</b>.</div>
+      <div><span class="ic">🧩</span><b>Edge Functions</b>Secret anahtar ya da ücretli bir API anahtarı gereken iş: e-posta, ödeme, yapay zekâ çağrısı.</div>
+      <div><span class="ic">📜</span><b>Migration</b>Şema değişiklikleri dosyada; uygulanmış dosya değiştirilmez, her değişiklik yeni dosya.</div>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="canli-guncelleme.js">supabase.<span class="f">channel</span>(<span class="s">"kulup"</span>)
+  .<span class="f">on</span>(<span class="s">"postgres_changes"</span>,
+      { event: <span class="s">"INSERT"</span>, schema: <span class="s">"public"</span>, table: <span class="s">"etkinlikler"</span> },
+      (p) =&gt; <span class="f">listeyeEkle</span>(p.new))
+  .<span class="f">subscribe</span>();</div>
+      <div class="term" data-t="yerelde Supabase (Docker, hesap gerekmez)"><span class="p">$</span> supabase init &amp;&amp; supabase start
+<span class="p">$</span> supabase migration new kulup_semasi
+<span class="p">$</span> supabase db reset          <span class="c"># yerelde uygula</span>
+<span class="p">$</span> supabase db push --remote  <span class="c"># buluta gönder</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">supabase / <b>guvenligi-bastan-istemek</b></p>
+  <span class="qmark pri">Bu prompt'u deneyin</span>
+  <h2>Güvenliği baştan isteyin</h2>
+  <div class="cols w64 mid">
+    <div class="prompt" data-l="Supabase'li uygulama isteği">Supabase kullanan, tek sayfalık bir not uygulaması yaz (React + Vite).
+- Giriş Supabase Auth ile, e-posta ve sihirli bağlantı.
+- notlar tablosunu SQL olarak ayrıca ver; RLS açık olsun.
+- Okuma, ekleme, güncelleme, silme için ayrı dört kural yaz; herkes yalnızca kendi notuna dokunabilsin.
+- Tarayıcıda yalnızca publishable anahtar kullan; secret anahtarı hiçbir dosyaya yazma.
+- Kullanıcı metnini sayfaya textContent ile bas, innerHTML kullanma.
+- Silme ve güncellemede dönen satır sayısını kontrol et; 0 ise kullanıcıya söyle.
+- Sonunda, iki hesapla nasıl test edeceğimi adım adım yaz.</div>
+    <div class="stack">
+      <div class="card"><h3>Sonra kendiniz denetleyin</h3><ul class="s"><li>Panelde her tabloda <b>RLS açık</b> mı?</li><li>Kodda <code>sb_secret</code> geçiyor mu? (<code>grep</code>)</li><li>İki hesapla: B, A'nın notunu görebiliyor mu?</li></ul></div>
+      <p class="xs">Güvenlikten söz etmeden istenen kodu bu listeye göre denetleyin; farkı görmek öğreticidir. (34.4)</p>
+    </div>
+  </div>
+</section>

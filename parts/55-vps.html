@@ -1,0 +1,267 @@
+<!-- ===================== 5b · VPS ADIM ADIM ===================== -->
+<section data-ch="yayin">
+  <p class="kicker">yayin / <b>vps / yol-haritasi</b></p>
+  <h2>Kendi sunucunuz (VPS): dokuz adım</h2>
+  <div class="ideas">
+    <div><span class="no">1</span><b>🖥 Sunucu kiralayın</b>Ubuntu 24.04 LTS, 1–2 GB, Frankfurt/Amsterdam</div>
+    <div><span class="no">2</span><b>🔑 SSH anahtarıyla bağlanın</b><code>ssh-keygen</code>, açık anahtar panele</div>
+    <div><span class="no">3</span><b>🛡 İlk on dakika: güvenlik</b>Güncelleme, kendi kullanıcınız, güvenlik duvarı</div>
+    <div><span class="no">4</span><b>📦 Dosyaları taşıyın</b>git, scp, rsync, SFTP; <b>FTP değil</b></div>
+    <div><span class="no">5</span><b>⚙️ Uygulamayı kurun</b>Çalışma ortamı, bağımlılıklar, <code>.env</code></div>
+    <div><span class="no">6</span><b>🔁 Servis yapın</b>systemd: arka planda çalışsın, çökerse kalksın</div>
+    <div><span class="no">7</span><b>🌐 Alan adı ve DNS</b>Alan adını alın, A kaydı sunucunun IP'sini göstersin</div>
+    <div><span class="no">8</span><b>🔒 Ters vekil ve HTTPS</b>nginx ya da Caddy; certbot ile sertifika</div>
+    <div><span class="no">9</span><b>💾 Yedek ve izleme</b>Yedek başka yerde; geri yüklemeyi deneyin</div>
+  </div>
+  <p class="s c" style="margin-top:.7em">PaaS'ta bu adımların çoğunu platform yapar. VPS'te <b>hepsi sizin</b>; karşılığında tam kontrol ve sabit, düşük fiyat.</p>
+  <aside class="notes">Bu dokuz adımı sırayla göreceğiz. Her adımda yapay zekâdan yardım alınabilir ama komutları anlamadan çalıştırmamak gerekiyor: sunucuda yanlış bir komutun geri alma düğmesi yok.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 1-sunucu</b></p>
+  <h2>1 · Sunucu kiralamak: neye bakmalı?</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <p class="s">Bir veri merkezindeki güçlü bilgisayarın size ayrılmış dilimi: 7/24 açık, sabit IP'li, ekransız bir Linux.</p>
+      <ul class="s">
+        <li><b>Konum:</b> Türkiye → Frankfurt/Amsterdam ~40–60 ms; ABD 120–200 ms. Kişisel veride KVKK: veri hangi ülkede?</li>
+        <li><b>Boyut:</b> 1–2 GB bellek, 1 vCPU, 25 GB disk. 512 MB'ta <code>npm install</code> belleği bitirebilir.</li>
+        <li><b>Fiyat:</b> IPv4, yedek, KDV dahil mi? Dolar/avro mu, TL mi?</li>
+        <li><b>Seçenekler:</b> DigitalOcean, Hetzner, Vultr, Linode, Lightsail; TL ile ödenen yerli firmalar.</li>
+      </ul>
+      <p class="xs">Öğrenciye kredi: GitHub Student Pack (Azure 100 $), Azure for Students, Oracle “Always Free”. Kart isteyen her yerde <b>bütçe uyarısı</b> kurun.</p>
+    </div>
+    <figure><img src="assets/img/do-fiyat.png" style="max-height:300px" alt="DigitalOcean Basic Droplet tablosu: 512 MiB 4 $/ay, 1 GiB 6 $/ay, 2 GiB 12 $/ay..."><figcaption>Fiyat tablosu okumak: bellek, vCPU, trafik, disk, aylık ücret</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 2-ssh</b></p>
+  <h2>2 · SSH: şifre yerine anahtarla bağlanmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="term" data-t="kendi bilgisayarınızda (Windows PowerShell, macOS, Linux)"><span class="p">$</span> ssh-keygen -t ed25519 -C "ogrenci@okul.edu.tr"   <span class="c"># sorulara Enter</span>
+<span class="p">$</span> cat ~/.ssh/id_ed25519.pub
+<span class="o">ssh-ed25519 AAAA…  ← açık anahtar: panele bu yapıştırılır</span></div>
+      <p class="s">Panelde sunucuyu açarken “SSH key” alanına <b>açık</b> anahtarı yapıştırın; sağlayıcı bir IP verir.</p>
+      <div class="term" data-t="bağlanmak"><span class="p">$</span> ssh root@203.0.113.10
+<span class="o">The authenticity of host '203.0.113.10' can't be established.
+Are you sure you want to continue connecting (yes/no)?</span> yes</div>
+      <p class="xs"><b>Özel anahtar</b> (<code>id_ed25519</code>) bilgisayarınızdan çıkmaz; kimseyle, yapay zekâ sohbetiyle bile paylaşılmaz.</p>
+    </div>
+    <figure><img src="assets/img/ssh-akisi.svg" style="max-height:340px" alt="SSH akışı: TCP bağlantısı, anahtar değişimi, sunucu parmak izinin known_hosts ile doğrulanması, istemcinin özel anahtarla imzası, şifreli oturum."><figcaption>İlk bağlantıdaki “yes/no” sorusu sunucunun parmak izini kaydeder. Şema: Güvenç Usanmaz, Linux Komut Satırı Eğitimi.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 3-ilk-on-dakika</b></p>
+  <h2>3 · İlk on dakika: sunucuyu güvenli hâle getirin</h2>
+  <div class="cols w64 mid">
+    <div class="term" data-t="root olarak"><span class="p">#</span> apt update &amp;&amp; apt upgrade -y                    <span class="c"># güvenlik güncellemeleri</span>
+<span class="p">#</span> adduser ogrenci                                 <span class="c"># root yerine kendi kullanıcınız</span>
+<span class="p">#</span> usermod -aG sudo ogrenci                         <span class="c"># yönetici yetkisi</span>
+<span class="p">#</span> rsync -a ~/.ssh /home/ogrenci/ &amp;&amp; chown -R ogrenci:ogrenci /home/ogrenci/.ssh
+<span class="p">#</span> ufw allow OpenSSH &amp;&amp; ufw allow 80 &amp;&amp; ufw allow 443 &amp;&amp; ufw enable
+<span class="p">#</span> apt install -y unattended-upgrades fail2ban      <span class="c"># otomatik güncelleme, deneme engeli</span>
+
+<span class="c"># YENİ bir pencerede: ssh ogrenci@203.0.113.10 ile girebildiğinizi deneyin. Sonra:</span>
+<span class="p">$</span> sudo nano /etc/ssh/sshd_config
+<span class="o">  PermitRootLogin no
+  PasswordAuthentication no</span>
+<span class="p">$</span> sudo systemctl restart ssh</div>
+    <div class="stack">
+      <div class="stat bad sm">dakikalar</div>
+      <p class="s">İnternete açılan her sunucu dakikalar içinde otomatik şifre deneme saldırılarıyla karşılaşır.</p>
+      <div class="dikkat"><b>Sırayı karıştırmayın</b>Yeni kullanıcıyla girebildiğinizi görmeden root ve şifreli girişi kapatırsanız kendinizi dışarıda bırakırsınız. Kurtarıcı: sağlayıcı panelindeki tarayıcı konsolu.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / soru</b></p>
+  <span class="qmark">Soru</span>
+  <h2>Yeni VPS'inizde <code>ogrenci</code> kullanıcısını açtınız, SSH anahtarını ona da tanıttınız. Sırada <code>PermitRootLogin no</code> ve <code>PasswordAuthentication no</code> var. Bunlardan önce hangi adım şarttır?</h2>
+  <div class="quiz" data-a="3">
+    <button>Açık root oturumunu kapatmak; açık kalırsa ayar işlemez</button>
+    <button>Önce <code>sudo systemctl restart ssh</code> ile SSH'yi yeniden başlatmak</button>
+    <button>Yeni bir pencerede <code>ssh ogrenci@…</code> ile girebildiğinizi denemek</button>
+  </div>
+  <div class="exp">Yeni kullanıcıyla girebildiğinizi görmeden root girişini kapatırsanız kendinizi dışarıda bırakabilirsiniz. Açık root oturumunu kapatmak geri dönüş yolunu keser; yeniden başlatma, ayarı değiştirdikten sonraki adımdır.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 4-dosya-tasima</b></p>
+  <h2>4 · Dosyaları sunucuya göndermek</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="card bad"><h3>FTP (1971)</h3><p class="s">FileZilla'da adres, kullanıcı, şifre; sürükle-bırak. Sorun: şifre ve dosyalar <b>şifrelenmeden</b> gider; aynı Wi-Fi'daki biri okuyabilir. Paylaşımlı hostingde mecbursanız en azından FTPS.</p></div>
+      <div class="card good"><h3>SFTP</h3><p class="s">SSH'nin içinden, şifreli çalışır; SSH varsa hazırdır. FileZilla'da <code>sftp://203.0.113.10</code>, kapı 22, aynı SSH anahtarı. Windows'ta WinSCP.</p></div>
+      <p class="xs">VS Code <b>Remote - SSH</b>: sunucudaki dosyaları kendi bilgisayarınızdaymış gibi açar. Unutmayın: ajan artık <b>canlı sunucuda</b> komut çalıştırıyor.</p>
+    </div>
+    <div class="stack">
+      <div class="term" data-t="komut satırından"><span class="p">$</span> scp rapor.pdf ogrenci@203.0.113.10:/home/ogrenci/
+<span class="p">$</span> scp -r ./dist ogrenci@203.0.113.10:/var/www/sitem/
+<span class="p">$</span> rsync -avz --delete ./dist/ ogrenci@203.0.113.10:/var/www/sitem/  <span class="c"># yalnızca değişenler</span></div>
+      <div class="fikir"><b>En düzenlisi: git</b>Kodu GitHub'a gönderin, sunucuda <code>git clone</code>, sonra her güncellemede <code>git pull</code>. Hangi sürümün yayında olduğunu bilirsiniz; sorun çıkarsa önceki commit'e dönersiniz.</div>
+      <div class="dikkat"><b><code>.env</code> git'e girmez</b>Gizli değerler sunucuda ayrıca, elle oluşturulur.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 5-6-uygulama-ve-servis</b></p>
+  <h2>5–6 · Uygulamayı kurmak ve servis yapmak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="term" data-t="5 · kurulum (ogrenci olarak)"><span class="p">$</span> sudo apt install -y nodejs npm git nginx
+<span class="p">$</span> sudo mkdir -p /var/www/kulup &amp;&amp; sudo chown ogrenci /var/www/kulup
+<span class="p">$</span> git clone https://github.com/kullanici/kulup.git /var/www/kulup
+<span class="p">$</span> cd /var/www/kulup &amp;&amp; npm ci --omit=dev
+<span class="p">$</span> sudo nano /etc/kulup.env &amp;&amp; sudo chmod 600 /etc/kulup.env  <span class="c"># sırlar</span>
+<span class="p">$</span> node server.js                   <span class="c"># deneme: çalışıyor mu? Ctrl+C</span></div>
+      <p class="s">Sorun: SSH penceresini kapatınca <code>node server.js</code> da kapanır; çökünce kimse kaldırmaz. Çözüm: <b>systemd servisi</b>.</p>
+      <p class="xs">Python'da aynı iş: <code>python3 -m venv</code>, <code>pip install -r requirements.txt</code>, <code>gunicorn</code>. Ya da hepsi Docker ile: <code>docker compose up -d</code>.</p>
+    </div>
+    <div class="stack">
+      <div class="code" data-f="6 · /etc/systemd/system/kulup.service">[<span class="k">Unit</span>]
+<span class="t">Description</span>=Kulüp uygulaması
+<span class="t">After</span>=network.target
+
+[<span class="k">Service</span>]
+<span class="t">User</span>=ogrenci                        <span class="c"># root olarak değil</span>
+<span class="t">WorkingDirectory</span>=/var/www/kulup
+<span class="t">EnvironmentFile</span>=/etc/kulup.env      <span class="c"># sırlar burada, koda gömülü değil</span>
+<span class="t">ExecStart</span>=/usr/bin/node server.js
+<span class="t">Restart</span>=always                      <span class="c"># çökerse yeniden başlat</span>
+
+[<span class="k">Install</span>]
+<span class="t">WantedBy</span>=multi-user.target           <span class="c"># sunucu açılınca başlasın</span></div>
+      <div class="term" data-t="servisi yönetmek"><span class="p">$</span> sudo systemctl daemon-reload
+<span class="p">$</span> sudo systemctl enable --now kulup   <span class="c"># şimdi başlat + açılışta başlat</span>
+<span class="p">$</span> systemctl status kulup
+<span class="p">$</span> journalctl -u kulup -f             <span class="c"># kayıtları canlı izle</span></div>
+    </div>
+  </div>
+  <aside class="notes">Uygulama yalnızca 127.0.0.1:3000'de dinlesin; dışarıdan doğrudan erişilmesin. Dışarıyla nginx konuşacak (8. adım). Kitaptaki deneyde yerel bir model veritabanı şifresini servis dosyasına düz yazmıştı; EnvironmentFile ve chmod 600 bu yüzden.</aside>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 7-alan-adi-dns</b></p>
+  <h2>7 · Alan adı almak ve DNS ayarlamak</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <ol class="s">
+        <li><b>Kayıt şirketi seçin:</b> Cloudflare Registrar, Porkbun, Namecheap; <code>.com.tr</code> için Türkiye'deki kayıt kuruluşları (TL fatura).</li>
+        <li><b>Hesapta iki aşamalı doğrulama</b> ve <b>otomatik yenileme</b> açık olsun.</li>
+        <li><b>DNS'e A kaydı ekleyin:</b> <code>sitem.com → 203.0.113.10</code>; <code>www</code> için CNAME.</li>
+        <li><b>Kontrol edin:</b> <code>dig +short sitem.com</code> sunucunun IP'sini dönüyor mu?</li>
+      </ol>
+      <table style="font-size:.54em">
+        <tr><th>Kayıt</th><th>Ne söyler?</th></tr>
+        <tr><td><code>A</code> / <code>AAAA</code></td><td>Adın IPv4 / IPv6 adresi</td></tr>
+        <tr><td><code>CNAME</code></td><td>Takma ad: <code>www.sitem.com → sitem.com</code></td></tr>
+        <tr><td><code>MX</code> · <code>TXT</code></td><td>E-posta sunucusu · doğrulama, SPF</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="card acc"><h3>💸 Uzantı tuzağı</h3><p class="s">İlk yıl ucuz, yenileme pahalı. Kitaptaki ekran görüntüsü (1 Aralık 2026): <code>.xyz</code> 1,50 $ → yenileme 14,45 $; <code>.online</code> 2,50 $ → 29,64 $. <code>.com</code> her yıl ~11,6 $. <code>.com.tr</code> artık belgesiz, ilk gelen alır.</p></div>
+      <div class="card"><h3>⏱ TTL</h3><p class="s">Cevabın önbellekte durma süresi. Yeni kayıt birkaç dakika–saat içinde yayılır. Sunucu taşımadan <b>bir gün önce</b> TTL'yi düşürün.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 8-nginx-https</b></p>
+  <h2>8 · Ters vekil ve HTTPS sertifikası</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <div class="code" data-f="/etc/nginx/sites-available/kulup"><span class="k">server</span> {
+    <span class="t">server_name</span> sitem.com www.sitem.com;
+    <span class="k">location</span> / {
+        <span class="t">proxy_pass</span> http://127.0.0.1:3000;     <span class="c"># uygulama içeride</span>
+        <span class="t">proxy_set_header</span> Host $host;
+        <span class="t">proxy_set_header</span> X-Real-IP $remote_addr;
+        <span class="t">proxy_set_header</span> X-Forwarded-For $proxy_add_x_forwarded_for;
+        <span class="t">proxy_set_header</span> X-Forwarded-Proto $scheme;
+    }
+}</div>
+      <div class="term" data-t="etkinleştir, sına, sertifika al"><span class="p">$</span> sudo ln -s /etc/nginx/sites-available/kulup /etc/nginx/sites-enabled/
+<span class="p">$</span> sudo nginx -t &amp;&amp; sudo systemctl reload nginx   <span class="c"># önce sına, sonra yükle</span>
+<span class="p">$</span> sudo certbot --nginx -d sitem.com -d www.sitem.com
+<span class="p">$</span> sudo certbot renew --dry-run                  <span class="c"># yenileme çalışıyor mu?</span></div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Neden ters vekil?</h3><p class="s">nginx 443'te HTTPS'i karşılar, isteği içerideki 3000'e iletir. Uygulama dışarıya hiç açılmaz.</p></div>
+      <div class="card"><h3>🔒 Let's Encrypt + certbot</h3><p class="s">Ücretsiz sertifika; certbot nginx ayarını düzenler ve kendiliğinden yeniler (bugün 90 günlük). Elle yenilemeyin.</p></div>
+      <div class="code" data-f="daha kısası: Caddyfile (HTTPS kendiliğinden)">sitem.com {
+    <span class="f">reverse_proxy</span> 127.0.0.1:3000
+}</div>
+      <p class="xs">Cloudflare vekili kullanırsanız kip <b>Full (strict)</b> olmalı; “Flexible” kilidi gösterir ama yolun yarısı şifresizdir.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / 9-hepsi-bir-arada</b></p>
+  <h2>9 · Hepsi bir arada: bir isteğin yolu, yedek ve izleme</h2>
+  <div class="cols w64 mid">
+    <figure><img src="assets/img/m34-7-yol.svg" style="max-height:430px" alt="Alan adı ornekkulup.com, DNS'te A kaydı 203.0.113.10'u gösterir; isteğe bağlı Cloudflare vekili; HTTPS ile 443 kapısından VPS'teki ters vekile (nginx ya da Caddy, Let's Encrypt sertifikası); oradan 3000 kapısındaki Node.js uygulamasına; uygulama 5432'deki PostgreSQL'e; pg_dump ile yedek başka bir yerde."></figure>
+    <div class="stack">
+      <div class="card"><h3>💾 Yedek</h3><p class="s">Her gece <code>pg_dump</code>, sunucunun <b>dışına</b> (başka bir depolama, başka bir sağlayıcı). Ayda bir yeni bir veritabanına geri yükleyip deneyin.</p></div>
+      <div class="card"><h3>📈 İzleme</h3><p class="s">UptimeRobot dakikada bir adresi yoklar; hatalar Sentry'de; <code>journalctl</code>, <code>df -h</code>, <code>free -h</code>, <code>htop</code>.</p></div>
+      <p class="xs">Arada bir yol: <b>Coolify</b> ya da <b>Dokploy</b> kendi VPS'inize Render benzeri bir panel ekler; 5–8. adımların çoğunu üstlenir.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps / guvenlik-kontrol-listesi</b></p>
+  <h2>VPS güvenlik kontrol listesi</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>🚪 Giriş ve kapılar</h3>
+      <ul class="s">
+        <li>Yalnızca SSH anahtarı; root ve şifreli giriş kapalı</li>
+        <li>Güvenlik duvarı: yalnızca 22, 80, 443. Veritabanı (5432) ve uygulama (3000) <b>dışarıya kapalı</b></li>
+        <li>Docker'ın yayınladığı kapılar ufw'yi atlayabilir: <code>127.0.0.1:3000:3000</code> diye bağlayın</li>
+        <li>fail2ban: tekrar tekrar deneyen IP'yi engeller</li>
+        <li>Dışarıdan kontrol: <code>nmap sitem.com</code> ya da <code>ss -tlnp</code> ile açık kapıları görün</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔐 Sırlar, güncelleme, yedek</h3>
+      <ul class="s">
+        <li>Uygulama root olarak değil, kendi kullanıcısıyla çalışır</li>
+        <li>Sırlar <code>EnvironmentFile</code>'da, <code>chmod 600</code>; git geçmişinde yok</li>
+        <li>Otomatik güvenlik güncellemeleri açık; arada <code>apt upgrade</code> ve yeniden başlatma</li>
+        <li>Her zaman HTTPS; <code>certbot renew --dry-run</code> başarılı</li>
+        <li>Yedek başka yerde ve denenmiş; alan adı ve sağlayıcı hesabında iki aşamalı doğrulama</li>
+      </ul>
+    </div>
+  </div>
+  <div class="dikkat" style="margin-top:14px"><b>Ajanın yazdığı sunucu komutlarını okuyun</b>Kitabın deneyinde yerel bir model güvenlik duvarında 3000 ve 5432'yi internete açtı, veritabanı şifresini servis dosyasına düz yazdı ve SSH'ye izin vermeden güvenlik duvarını açtı. Sunucuda geri alma düğmesi yok: <code>nginx -t</code> ile sınayın, komutu anlamadan çalıştırmayın.</div>
+</section>
+
+<section>
+  <p class="kicker">yayin / <b>vps-mi-paas-mi</b></p>
+  <h2>VPS mi, PaaS mı? Kolaylık ile kontrol arasında bir seçim</h2>
+  <div class="cols mid">
+    <table>
+      <tr><th></th><th>VPS</th><th>PaaS</th></tr>
+      <tr><td>Linux ve terminal</td><td>Şart</td><td>Gerekmez</td></tr>
+      <tr><td>HTTPS sertifikası</td><td>Siz kurarsınız</td><td>Otomatik</td></tr>
+      <tr><td>Güvenlik güncellemeleri</td><td>Sizin işiniz</td><td>Sağlayıcının</td></tr>
+      <tr><td>Ölçekleme</td><td>Elle</td><td>Çoğunlukla otomatik</td></tr>
+      <tr><td>Maliyet</td><td>Sabit ve düşük</td><td>Ücretsiz başlar, kullanıma göre artar</td></tr>
+      <tr><td>Kontrol</td><td>Tam</td><td>Sınırlı</td></tr>
+    </table>
+    <div class="prompt" data-l="Yayın planı · komut çalıştırmadan">Ubuntu 24.04 kurulu bir VPS'e bu Node.js + PostgreSQL uygulamasını yayınlamak istiyorum. Komutları çalıştırma; her komutun ne yaptığını açıklayan bir yayın planı ve betik yaz:
+1) Node.js ve PostgreSQL kur; veritabanı yalnızca içeriden erişilsin.
+2) Projeyi git clone ile çek; sırları /etc/kulup.env'e benim yazmamı iste.
+3) Uygulamayı root olmayan bir kullanıcıyla systemd servisi yap.
+4) nginx ters vekil + Let's Encrypt ile HTTPS.
+5) ufw ile yalnızca 22, 80, 443; şifreyle SSH girişini kapat (önce yeni kullanıcıyla girişi test ettir).
+6) Veritabanını her gece sunucunun dışına yedekle.
+Her adımın sonunda neyi kontrol etmem gerektiğini yaz.</div>
+  </div>
+</section>

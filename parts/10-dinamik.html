@@ -1,0 +1,113 @@
+<!-- ===================== 1 · STATİKTEN DİNAMİĞE ===================== -->
+<section class="bolum" data-ch="dinamik">
+<div class="izgara">
+  <div class="no">1<small>1. durak</small></div>
+  <div>
+    <h1>Statikten dinamiğe</h1>
+    <p>Statik site herkese aynı hazır dosyaları gösterir. Dinamik uygulamada sunucuda <b>sizin kodunuz</b> çalışır: veri saklar, gizli anahtarla başka hizmetleri çağırır, tarayıcının yapamayacağı ağır işleri üstlenir.</p>
+    <ul class="cipler"><li>Sadece bir düğme mi?</li><li>Veritabanından fazlası</li><li>Üç katman</li><li>Statik mi, dinamik mi?</li><li>Veri nerede durur?</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>sadece-bir-dugme</b></p>
+  <h2>“Sadece bir düğme”</h2>
+  <figure><img src="assets/img/mu-button.png" style="max-height:470px" alt="Üç kareli karikatür: ürün sorumlusu ile geliştirici karmaşık bir makinenin önünde; ürün sorumlusu küçük bir düğmeyi gösterip 'Sadece bu düğme, yarım gün sürer, değil mi?' diyor; geliştirici başını tutuyor."><figcaption>Kullanıcının gördüğü “Kaydet” düğmesinin arkasında arka uç, veritabanı, giriş, güvenlik ve sunucu vardır. <a href="https://www.monkeyuser.com/">MonkeyUser</a></figcaption></figure>
+  <aside class="notes">Açılış sorusu: "Sitemize bir yorum kutusu ekleyelim" dediğimizde aslında neler eklemiş oluyoruz? Yorum nerede saklanacak, kimin yazdığını nereden bileceğiz, kötü niyetli yorumu kim engelleyecek, site kapanırsa yorumlar ne olacak?</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>statik-ve-dinamik</b></p>
+  <h2>Statik site ile dinamik uygulama arasındaki fark</h2>
+  <figure><img src="assets/img/statik-dinamik.svg" style="max-height:330px" alt="Solda statik site: tarayıcı bir dosya sunucusundan index.html ister, sunucu hazır dosyayı gönderir; herkes aynı sayfayı görür. Sağda dinamik site: tarayıcı GET /profil ister, sunucu veritabanından veri çekip sayfayı üretir; giriş yapan herkes kendi verisini görür; sunucu 7/24 çalışmalıdır."></figure>
+  <p class="big c" style="margin-top:.5em">Daha genel soru: <mark>her istekte sunucuda benim kodum çalışmalı mı?</mark></p>
+  <p class="s c">Veri kaydı bunun en sık görülen nedeni, ama tek nedeni değil. →</p>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>veritabanindan-fazlasi</b></p>
+  <h2>Dinamik ≠ “veritabanlı sayfa”: sunucuda kod çalışır</h2>
+  <div class="ideas c4">
+    <div><span class="ic">🔑</span><b>Gizli anahtar gereken iş</b>Yapay zekâ API'si, ödeme, e-posta, SMS. Anahtar tarayıcıya konursa herkes görür ve faturanıza kullanır.</div>
+    <div><span class="ic">🧮</span><b>Ağır hesap</b>Büyük veri analizi, makine öğrenmesi modeli, simülasyon, optimizasyon. Kullanıcının telefonu kaldırmaz.</div>
+    <div><span class="ic">🎞</span><b>Dosya işleme</b>Video dönüştürme (ffmpeg), PDF ya da sertifika üretme, görsel küçültme, OCR, ses yazıya dökme.</div>
+    <div><span class="ic">🐍</span><b>Tarayıcıda olmayan araç</b>Python ve R kütüphaneleri, LaTeX, pandoc, komut satırı programları, büyük modeller.</div>
+    <div><span class="ic">🌐</span><b>Başka sitelerden veri</b>Tarayıcının CORS yüzünden alamadığı veriyi sunucu çeker, birleştirir, önbelleğe koyar.</div>
+    <div><span class="ic">⚖️</span><b>Değiştirilmemesi gereken kural</b>Sınav cevabını kontrol etmek, fiyat ve indirim hesaplamak. Tarayıcıdaki kodu kullanıcı görür ve değiştirir.</div>
+    <div><span class="ic">⏰</span><b>Arka plan ve zamanlanmış iş</b>Her gece rapor, hatırlatma e-postası, uzun süren iş kuyruğu. Sayfa kapalıyken de çalışır.</div>
+    <div><span class="ic">🤝</span><b>Kullanıcıları buluşturmak</b>Sohbet, ortak çalışma, çok oyunculu oyun odası (WebSocket). Biri yazar, öbürü anında görür.</div>
+  </div>
+  <p class="s c" style="margin-top:.6em">Tarayıcı da güçlü (WebAssembly, Pyodide), ama gizli anahtar, büyük model ve uzun iş ona konmaz: <b>veritabanı olmasa da sunucu gerekir.</b></p>
+  <aside class="notes">Örnek: "ders videosunu yükle, altyazısını çıkarsın" uygulamasında veritabanı şart değil. Ama ffmpeg ile ses ayırmak, konuşma tanıma modeli çalıştırmak ya da ücretli bir API'yi gizli anahtarla çağırmak sunucuda yapılır. 4. duraktaki ilk soru tam olarak bu: her istekte sunucuda kendi programınız çalışacak mı?</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>uc-katman</b></p>
+  <h2>Dinamik bir uygulamanın üç parçası</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>🖥 Ön uç <span class="en">frontend</span></b>Tarayıcıda çalışan HTML, CSS, JavaScript. Herkes kodunu görebilir.</div>
+    <div><span class="n">2</span><b>⚙️ Arka uç <span class="en">backend</span></b>Sunucuda çalışan kod: kimsin, iznin var mı? Veriyi kaydeder, ağır işi yapar, gizli anahtarla dış hizmeti çağırır.</div>
+    <div><span class="n">3</span><b>🗄 Veritabanı <span class="en">database</span></b>Kalıcı kayıt: hesaplar, notlar, siparişler, mesajlar.</div>
+  </div>
+  <div class="cols mid" style="margin-top:20px">
+    <div class="term" data-t="“Kaydet” düğmesine basınca"><span class="c">// 1 · Tarayıcı isteği gönderir</span>
+<span class="o">POST /api/notlar   {"metin": "Ödevi teslim et"}</span>
+<span class="c">// 2 · Sunucu: oturum kimin? izin var mı?</span>
+<span class="c">// 3 · Veritabanı</span>
+<span class="o">INSERT INTO notlar (metin, user_id) VALUES (...)</span>
+<span class="c">// 4 · Cevap döner, sayfa kendini günceller</span>
+<span class="h">201 Created</span></div>
+    <div class="stack">
+      <div class="fikir"><b>Kural: güvenlik sunucuda</b>Tarayıcıdaki kontrol kullanıcıya kolaylık içindir; kötü niyetli biri onu atlayabilir. Asıl denetim arka uçta yapılır.</div>
+      <p class="s">Bugün göreceğimiz kısa yol: arka ucu kendimiz yazmak yerine <b>Supabase</b> gibi hazır bir hizmet kullanmak.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>siniflandir</b></p>
+  <span class="qmark">Sınıflandırın</span>
+  <h2>Statik mi, dinamik mi? Kartlara tıklayın</h2>
+  <div class="ideas">
+    <div class="flip y-good"><span class="ic">📄</span><b>Kişisel CV sayfası</b>İçerik yılda birkaç kez değişiyor<span class="cevap">Statik: GitHub Pages yeter</span></div>
+    <div class="flip y-good"><span class="ic">🧮</span><b>Not ortalaması hesaplayıcı</b>Hesap tarayıcıdaki JavaScript'le yapılıyor<span class="cevap">Statik: kod tarayıcıda çalışır</span></div>
+    <div class="flip y-pri"><span class="ic">🌦</span><b>Her sabah güncellenen duyuru sayfası</b>Herkes aynı şeyi görüyor<span class="cevap">Statik + zamanlanmış iş (GitHub Actions)</span></div>
+    <div class="flip y-bad"><span class="ic">📝</span><b>Kulüp etkinliğine kayıt</b>Üye adını yazıp “Katılıyorum” diyor<span class="cevap">Dinamik: veri kaydediliyor</span></div>
+    <div class="flip y-bad"><span class="ic">🛒</span><b>Küçük bir e-ticaret sitesi</b>Sepet, sipariş, ödeme<span class="cevap">Dinamik: hesap, sipariş, giriş</span></div>
+    <div class="flip y-bad"><span class="ic">🎬</span><b>Ders videosunu yükle, altyazısı çıksın</b>Hiçbir şey kaydedilmiyor<span class="cevap">Dinamik: veritabanı yok ama ağır iş ve gizli API anahtarı sunucuda</span></div>
+  </div>
+  <aside class="notes">Önce salona sorun, sonra kartı açın. Duyuru sayfası ara durumdur: herkes aynı veriyi görür ama veri arada bir değişir. Bunu 4. durakta "kolay yollar"da göreceğiz.</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>veri-nerede-saklanir</b></p>
+  <h2>Veri nerede durabilir?</h2>
+  <table>
+    <tr><th></th><th>🍪 Çerez <span class="en">cookie</span></th><th>🗂 localStorage</th><th>🗄 Veritabanı <span class="en">database</span></th></tr>
+    <tr><td>Nerede durur?</td><td>Tarayıcıda</td><td>Tarayıcıda</td><td>Sunucuda</td></tr>
+    <tr><td>Kapasite</td><td>~4 KB</td><td>~5 MB</td><td>Pratikte sınırsız</td></tr>
+    <tr><td>Sunucuya gider mi?</td><td>Her istekle otomatik</td><td>Gitmez</td><td>Zaten sunucuda</td></tr>
+    <tr><td>Başka cihazdan görülür mü?</td><td>Hayır</td><td>Hayır</td><td><b>Evet</b></td></tr>
+    <tr><td>Tipik kullanım</td><td>Oturum, dil tercihi</td><td>Tema, taslak, oyun skoru</td><td>Hesaplar, siparişler, mesajlar, notlar</td></tr>
+  </table>
+  <div class="cols c3" style="margin-top:16px">
+    <div class="card c"><b>Basit tercihler</b><br><span class="tag pri">localStorage</span></div>
+    <div class="card c"><b>Oturum bilgisi</b><br><span class="tag pri">güvenli bir çerez</span></div>
+    <div class="card c hl"><b>Kullanıcının ve işin verisi</b><br><span class="tag acc">veritabanı</span></div>
+  </div>
+  <aside class="notes">localStorage tarayıcı geçmişi silinince gider ve başka cihazda görünmez. "Not uygulamam telefonda boş" şikâyetinin nedeni çoğu zaman budur: yapay zekâ veriyi veritabanı yerine localStorage'a koymuştur.</aside>
+</section>
+
+<section>
+  <p class="kicker">dinamik / <b>localstorage / soru</b></p>
+  <span class="qmark">Tahmin edin</span>
+  <h2>Oyun, rekoru <code>localStorage.setItem("rekor", 10)</code> ile kaydetti. Sonra <code>localStorage.getItem("rekor") + 5</code> hesaplanıyor. Sonuç?</h2>
+  <div class="quiz g2" data-a="3">
+    <button><code>15</code></button>
+    <button><code>NaN</code></button>
+    <button><code>"105"</code></button>
+    <button>Hata verir</button>
+  </div>
+  <div class="exp">localStorage <b>yalnızca metin</b> saklar: 10, <code>"10"</code> olarak döner ve <code>"10" + 5</code> metin birleştirmesi olur. Yapay zekânın yazdığı kodda sık görülen bir hatadır. Doğrusu: <code>Number(...)</code> ya da nesneler için <code>JSON.stringify</code> / <code>JSON.parse</code>. (Kitap, 34.7)</div>
+</section>

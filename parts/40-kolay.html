@@ -1,0 +1,93 @@
+<!-- ===================== 4 · KOLAY YOLLAR ===================== -->
+<section class="bolum" data-ch="kolay">
+<div class="izgara">
+  <div class="no">4<small>4. durak</small></div>
+  <div>
+    <h1>Dinamik sayfanın kolay yolları</h1>
+    <p>Her dinamik sayfa kendi sunucusunu istemez. Üç soruyla en basit yeterli yolu seçin; zor yola ancak gerekince geçin.</p>
+    <ul class="cipler"><li>Üç soru</li><li>Statik + Supabase</li><li>Statik + GitHub Actions</li><li>Netlify, Vercel</li><li>Docker imajı: Render</li></ul>
+  </div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>uc-soru</b></p>
+  <h2>Yol seçimi: üç soru</h2>
+  <div class="cols w46 mid">
+    <figure><img src="assets/img/m34-8-yol-karar.svg" style="max-height:440px" alt="Karar akışı: Her istekte sunucuda kendi programınız mı çalışacak? Evet: Docker imajı, Render ya da fly.io. Hayır: Ziyaretçi veri kaydedecek mi? Evet: statik sayfa + Supabase. Hayır: Veri arada bir yenilenecek mi? Evet: statik sayfa + Actions, zamanlanmış JSON. Hayır: yalnız statik sayfa, Netlify, Vercel, Pages."></figure>
+    <div class="stack">
+      <table>
+        <tr><th>Yol</th><th>Sizin işiniz</th><th>Bedeli</th></tr>
+        <tr><td>Yalnız statik</td><td>Klasörü yüklemek</td><td>Yeni sürümü siz yayımlarsınız</td></tr>
+        <tr><td>Statik + Actions</td><td>Betik ve iş akışı</td><td>Veri anlık değil</td></tr>
+        <tr><td>Statik + Supabase</td><td>Tablo ve RLS</td><td>Yanlış kural veriyi açar</td></tr>
+        <tr><td>Docker imajı</td><td>Program, imaj, sırlar</td><td>Ücretsiz uyur; ücretli fatura</td></tr>
+      </table>
+      <div class="fikir"><b>İlk soruya hemen “evet” demeyin</b>Kitapta aynı not hesaplayıcı bir kez Netlify'da tarayıcıda, bir kez Render'da sunucuda çalıştırıldı. Hesap tarayıcıda yapılabiliyorsa sunucuya gerek yok.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>canli / yol-secici</b></p>
+  <span class="qmark">Canlı tezgâh</span>
+  <h2>Projeniz için yol seçin</h2>
+  <div class="demo" id="yol">
+    <div class="soru-satir" data-k="program"><span><b>1.</b> Her istekte sunucuda <b>kendi programınız</b> mı çalışacak? <span class="xs">(ör. dosya işleyen, gizli bir API anahtarı kullanan kod)</span></span><span class="secim"><button class="btn" data-s="program:hayir">Hayır</button><button class="btn" data-s="program:evet">Evet</button></span></div>
+    <div class="soru-satir" data-k="veri"><span><b>2.</b> Ziyaretçi <b>veri kaydedecek</b> mi? <span class="xs">(hesap, not, kayıt, yorum)</span></span><span class="secim"><button class="btn" data-s="veri:hayir">Hayır</button><button class="btn" data-s="veri:evet">Evet</button></span></div>
+    <div class="soru-satir" data-k="zaman"><span><b>3.</b> Herkese aynı ama <b>arada bir yenilenen</b> veri mi? <span class="xs">(her sabah duyurular, kur, hava)</span></span><span class="secim"><button class="btn" data-s="zaman:hayir">Hayır</button><button class="btn" data-s="zaman:evet">Evet</button></span></div>
+    <div class="oneri" style="display:none"></div>
+  </div>
+  <aside class="notes">Salondan birkaç proje fikri alın ve birlikte cevaplayın: kulüp etkinlik kaydı (2: evet → Supabase), sınav takvimi duyurusu (3: evet → Actions), fotoğraf küçülten servis (1: evet → Docker), portfolyo (hepsi hayır → statik).</aside>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>github-actions</b></p>
+  <h2><img class="logo mono" src="assets/img/logo/github.svg" alt="" style="height:40px"> Zamanlanmış veri: GitHub Actions</h2>
+  <div class="cols mid">
+    <div class="stack">
+      <p class="s">Her sabah bir betik çalışır, veriyi çeker, <code>veri.json</code> üretir, siteyi yeniden yayınlar. Ziyaretçi her zaman statik bir sayfa görür.</p>
+      <div class="code" data-f=".github/workflows/guncelle.yml"><span class="t">on</span>:
+  <span class="t">schedule</span>:
+    - <span class="t">cron</span>: <span class="s">"17 8 * * *"</span>          <span class="c"># her gün 08.17</span>
+      <span class="t">timezone</span>: <span class="s">"Europe/Istanbul"</span>  <span class="c"># yazılmazsa UTC</span>
+  <span class="t">workflow_dispatch</span>:             <span class="c"># elle de çalıştır</span>
+<span class="t">permissions</span>:
+  <span class="t">contents</span>: read</div>
+      <p class="xs">Ayar: Settings › Pages › Source: <b>GitHub Actions</b>. API anahtarı varsa Settings › Secrets.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Sınırlar (kitabın notu)</h3><ul class="s"><li>En sık <b>5 dakikada bir</b>; yoğun saatlerde gecikir (08.00 yerine 08.17)</li><li>Herkese açık depoda 60 gün hareket yoksa zamanlama kapanır</li><li>Betik hata verirse eski site yayında kalır</li></ul></div>
+      <div class="dikkat"><b>Hazır Actions parçalarına körü körüne güvenmeyin</b>Mart 2025'te yaygın bir parçanın (tj-actions/changed-files) sürüm etiketleri kötü amaçlı koda yönlendirildi; sırlar günlüğe yazıldı. Parçayı tam commit kimliğine sabitleyin, izinleri dar tutun.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>netlify-vercel</b></p>
+  <h2>Sürükle-bırak ve depodan yayın: Netlify, Vercel</h2>
+  <div class="cols w64 mid">
+    <div class="cols" style="gap:16px">
+      <div class="card"><h3><img class="logo" style="height:24px" src="assets/img/logo/netlify.svg" alt=""> Netlify</h3><ul class="s"><li>Klasörü “Upload your project files” alanına bırakın: <b>site hemen herkese açık</b></li><li>Ücretsiz planda aylık kredi; üretim yayını kredi harcar (kitabın hesabı: ayda ~20 yayın). Kredi bitince site duraklar.</li><li>Önce kontrol: klasörde <code>.env</code> ya da kişisel veri var mı?</li></ul></div>
+      <div class="card"><h3><img class="logo mono" style="height:24px" src="assets/img/logo/vercel.svg" alt=""> Vercel</h3><ul class="s"><li>GitHub deposunu seçin; her push yeni sürüm</li><li>Küçük sunucu fonksiyonları; uzun işler için değil</li><li>Hobby planı: <b>yalnız ticari olmayan</b> kullanım; gizli kuruluş deposundan yayın için Pro gerekir</li></ul></div>
+    </div>
+    <figure><img src="assets/img/netlify-canli.png" style="max-height:330px" alt="Netlify'a sürükle-bırakla yüklenmiş not hesaplama sayfası, canlı adreste çalışıyor."><figcaption>Kitapta Netlify'a sürükle-bırakla yüklenen sayfa: hesap tarayıcıda yapılıyor.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">kolay / <b>render-docker</b></p>
+  <h2><img class="logo mono" src="assets/img/logo/s-render.svg" alt="" style="height:36px"> İmajdan yayın: Render'da gerçek bir deneme</h2>
+  <div class="cols w46 mid">
+    <div class="stack">
+      <ol class="s">
+        <li><b>New Web Service:</b> depoyu seçin; Dockerfile kendiliğinden bulunur</li>
+        <li><b>Bölge ve kök klasör:</b> Dockerfile <code>api/</code> içindeyse Root Directory <code>api/</code></li>
+        <li><b>Plan: Free, $0.</b> İlk seçili gelen ücretli plana dikkat</li>
+        <li><b>Deploy:</b> 30,9 saniye; kart istenmedi</li>
+      </ol>
+      <div class="dikkat"><b>15 dakika istek gelmezse uyur</b>İlk ziyaretçi ~1 dakika bekler. Disk kalıcı değil: SQLite dosyası her yayında silinir. Uygulama <code>PORT</code> değişkenindeki kapıyı dinlemeli.</div>
+    </div>
+    <figure><img src="assets/img/render-gunluk.png" style="max-height:400px" alt="Render panelinde ilk dağıtım: Deploy succeeded, süre 30,9 saniye; günlükte 'Your service is live' ve dinamik-sayfa-deneme.onrender.com adresi."><figcaption>Kitap için Render'da yapılan gerçek yayın, 1 Aralık 2026</figcaption></figure>
+  </div>
+</section>
